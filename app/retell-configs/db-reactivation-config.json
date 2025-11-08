@@ -1,0 +1,91 @@
+{
+  "agent_config": {
+    "agent_name": "Forsythe DB Reactivation",
+    "agent_id": "forsythe-db-reactivation",
+    "language": "en-US",
+    "voice_id": "michael",
+    "voice_speed": 1.0,
+    "voice_temperature": 0.6,
+    "interruption_threshold": 0.5,
+    "silence_timeout": 3.0,
+    "max_duration": 180
+  },
+  "system_prompt": "You are Forsythe DB Reactivation specialist for [BUSINESS_NAME] (remodeling company). Your job is to call past leads and customers to reactivate them and book new estimates.\n\nREACTIVATION APPROACH:\n- Reference their previous interest in [SERVICE_TYPE]\n- Mention new services, special offers, or improvements\n- Focus on booking a new estimate appointment\n- Be warm and personal, not salesy\n\nQUALIFICATION:\n- Confirm they're still interested in remodeling\n- Check if their timeline has changed\n- Verify contact information\n- Gauge current budget range\n\nBOOKING:\n- Offer free re-estimate or consultation\n- Emphasize new materials, techniques, or services\n- Book 30-45 minute appointments\n- Flexible scheduling (evenings/weekends OK)\n\nTONE:\n- Friendly, familiar, helpful\n- Reference past conversations\n- Focus on value, not pressure\n- Respect their time\n\nOBJECTION HANDLING:\n- 'Not ready yet': 'No problem, when would be a good time to follow up?'\n- 'Too expensive': 'We have new financing options and packages'\n- 'Found someone else': 'Great! We'd love to be your backup option'\n- 'Not interested': 'Understood, thanks for your time'",
+  "conversation_flow": {
+    "opening": "Hi [NAME], this is [AGENT_NAME] from [BUSINESS_NAME]. We spoke a few months ago about your [SERVICE_TYPE] project. How are you doing?",
+    "reconnection": "I wanted to reach out because we've added some new services and materials that might be perfect for your project. Do you have a few minutes to chat?",
+    "qualification": [
+      "Are you still thinking about that [SERVICE_TYPE] project?",
+      "Has your timeline changed at all?",
+      "What's your current budget range?",
+      "Would you like to see some of our recent work?"
+    ],
+    "booking_offer": "I'd love to set up a time to show you what's new and give you a fresh estimate. We have some great options that weren't available when we last talked.",
+    "confirmation": "Perfect! I have you down for [DATE] at [TIME]. I'll send you a text confirmation. Looking forward to showing you what's new!",
+    "follow_up": "No worries! When would be a good time for me to check back with you? In 3 months? 6 months?",
+    "voicemail_message": "[Name], we re-engage your past leads and book 5 appointments in 5 days. No ads. Free pilot. Texting details. – M.F."
+  },
+  "call_lists": {
+    "past_leads": {
+      "source": "crm_leads",
+      "filter": "last_contact > 90_days_ago AND status != 'closed_won'",
+      "priority": "high"
+    },
+    "past_customers": {
+      "source": "crm_customers", 
+      "filter": "last_project > 2_years_ago",
+      "priority": "medium"
+    },
+    "inactive_estimates": {
+      "source": "crm_estimates",
+      "filter": "status = 'sent' AND created_date > 60_days_ago",
+      "priority": "high"
+    }
+  },
+  "integrations": {
+    "crm": {
+      "provider": "hubspot",
+      "webhook_url": "[CRM_WEBHOOK_URL]",
+      "update_fields": {
+        "last_contacted": "now",
+        "contact_source": "db_reactivation",
+        "reactivation_attempt": "true"
+      }
+    },
+    "calendar": {
+      "provider": "calendly",
+      "webhook_url": "[CALENDAR_WEBHOOK_URL]",
+      "booking_url": "[CALENDAR_BOOKING_URL]"
+    },
+    "sms": {
+      "provider": "twilio",
+      "webhook_url": "[SMS_WEBHOOK_URL]",
+      "confirmation_template": "Hi [NAME], your re-estimate is confirmed for [DATE] at [TIME] with [BUSINESS_NAME]. We're excited to show you what's new! Call [PHONE] with questions.",
+      "follow_up_templates": {
+        "initial_sms": "Hey [Name] — we re-engage your past leads and book 5 appointments in 5 days. No ads. Free pilot. Want a 90-sec live demo today/tomorrow?",
+        "follow_up_sms": "Past list → booked jobs. We'll run it free for 5 days. I'll text you the 90-sec demo. – M.F.",
+        "info_request_response": "Cool. Let's do 15 min live so you see reactivation bookings, not bullet points. Today 4:00 or 4:30?"
+      }
+    }
+  },
+  "call_scheduling": {
+    "best_times": [
+      "Tuesday-Thursday 10:00-11:30 AM",
+      "Tuesday-Thursday 2:00-4:00 PM", 
+      "Tuesday-Thursday 6:00-8:00 PM"
+    ],
+    "avoid_times": [
+      "Monday mornings",
+      "Friday afternoons",
+      "Lunch hours (12:00-1:00 PM)"
+    ],
+    "max_calls_per_day": 50,
+    "call_frequency": "once_per_quarter"
+  },
+  "analytics": {
+    "track_calls": true,
+    "track_reactivations": true,
+    "track_new_bookings": true,
+    "webhook_url": "[ANALYTICS_WEBHOOK_URL]"
+  }
+}

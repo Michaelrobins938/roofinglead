@@ -1,0 +1,1806 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./app/prisma/dev.db"
+}
+
+model User {
+  id                  String               @id @default(cuid())
+  email               String               @unique
+  name                String?
+  role                Role                 @default(SETTER)
+  phone               String?
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+  password            String?
+  googleAccessToken   String?
+  googleRefreshToken  String?
+  googleTokenExpiry   DateTime?
+  tenantId            String?
+  aiContents          AIContent[]
+  AIGeneratedContent  AIGeneratedContent[]
+  aiVoiceCalls        AIVoiceCall[]
+  activities          Activity[]
+  calendars           Calendar[]
+  callLogs            CallLog[]
+  deals               Deal[]               @relation("UserDeals")
+  leadAssignmentRules LeadAssignmentRule[]
+  payouts             Payout[]
+  performanceMetrics  PerformanceMetric[]
+  PresentationReport  PresentationReport[]
+  researchResults     ResearchResult[]
+  salesAnalytics      SalesAnalytics[]
+  smsLogs             SmsLog[]
+  tenant              Tenant?              @relation(fields: [tenantId], references: [id])
+  WidgetLayout        WidgetLayout[]
+  calendarIntegrations  CalendarIntegration[]
+  meetings            Meeting[]
+  workflowExecutions    WorkflowExecution[]
+  meetingAvailability   MeetingAvailability[]
+}
+
+model Account {
+  id                    String                 @id @default(cuid())
+  name                  String
+  city                  String?
+  website               String?
+  phone                 String?
+  vertical              String?
+  source                String?
+  priorityTier          String?
+  score                 Float?
+  status                AccountStatus          @default(ACTIVE)
+  createdAt             DateTime               @default(now())
+  updatedAt             DateTime               @updatedAt
+  conversionProbability Float?
+  lastRolloverDate      DateTime?
+  prospectTier          String?
+  serviceType           String?
+  ticketValue           Int?
+  AIGeneratedContent    AIGeneratedContent[]
+  AINextBestAction      AINextBestAction[]
+  AIPredictiveScore     AIPredictiveScore[]
+  aiVoiceCalls          AIVoiceCall[]
+  activities            Activity[]
+  calendarEvents        CalendarEvent[]
+  callLogs              CallLog[]
+  ChannelOptimization   ChannelOptimization[]
+  communications        Communication[]
+  contacts              Contact[]
+  customerFeedbacks     CustomerFeedback[]
+  deals                 Deal[]
+  demos                 Demo[]
+  leadScores            LeadScore[]
+  leadTaggings          LeadTagging[]
+  PerformanceMetric     PerformanceMetric[]
+  retellConfig          RetellConfig?
+  reviews               Review[]
+  salesAnalytics        SalesAnalytics[]
+  SmartMeetingSchedule  SmartMeetingSchedule[]
+  smsLogs               SmsLog[]
+  tenantClientAccounts  TenantClientAccount[]
+  workflowExecutions    WorkflowExecution[]
+  meetings              Meeting[]
+  meetingAvailability   MeetingAvailability[]
+
+  @@index([name, city])
+  @@index([ticketValue, conversionProbability])
+  @@index([prospectTier])
+  @@index([serviceType])
+}
+
+model Contact {
+  id                   String                 @id @default(cuid())
+  accountId            String
+  name                 String?
+  email                String?
+  phone                String?
+  role                 String?
+  notes                String?
+  createdAt            DateTime               @default(now())
+  updatedAt            DateTime               @updatedAt
+  AINextBestAction     AINextBestAction[]
+  aiVoiceCalls         AIVoiceCall[]
+  calendarEvents       CalendarEvent[]
+  callLogs             CallLog[]
+  communications       Communication[]
+  account              Account                @relation(fields: [accountId], references: [id])
+  relatedContacts      ContactRelationship[]  @relation("RelatedContact")
+  primaryContactOf     ContactRelationship[]  @relation("PrimaryContact")
+  customerFeedbacks    CustomerFeedback[]
+  SmartMeetingSchedule SmartMeetingSchedule[]
+  smsLogs              SmsLog[]
+  workflowExecutions   WorkflowExecution[]
+  meetings             Meeting[]
+  meetingAttendances   MeetingAttendance[]
+  meetingAvailability  MeetingAvailability[]
+}
+
+model Deal {
+  id                   String                @id @default(cuid())
+  accountId            String
+  ownerId              String?
+  stage                Stage                 @default(NEW)
+  amount               Int?
+  plan                 String?
+  probability          Int?
+  source               String?
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
+  demoId               String?
+  activities           Activity[]
+  owner                User?                 @relation("UserDeals", fields: [ownerId], references: [id])
+  demo                 Demo?                 @relation(fields: [demoId], references: [id])
+  account              Account               @relation(fields: [accountId], references: [id])
+  DynamicPipelineScore DynamicPipelineScore?
+  meetings             Meeting[]
+}
+
+model Demo {
+  id           String    @id @default(cuid())
+  accountId    String
+  scheduledAt  DateTime?
+  attended     Boolean   @default(false)
+  notes        String?
+  recordingUrl String?
+  createdAt    DateTime  @default(now())
+  deals        Deal[]
+  account      Account   @relation(fields: [accountId], references: [id])
+}
+
+model CallLog {
+  id          String      @id @default(cuid())
+  userId      String?
+  accountId   String?
+  contactId   String?
+  phoneDialed String?
+  outcome     CallOutcome
+  disposition String?
+  notes       String?
+  timestamp   DateTime    @default(now())
+  user        User?       @relation(fields: [userId], references: [id])
+  contact     Contact?    @relation(fields: [contactId], references: [id])
+  account     Account?    @relation(fields: [accountId], references: [id])
+}
+
+model Activity {
+  id        String   @id @default(cuid())
+  type      String
+  userId    String?
+  accountId String?
+  dealId    String?
+  meta      Json?
+  createdAt DateTime @default(now())
+  user      User?    @relation(fields: [userId], references: [id])
+  deal      Deal?    @relation(fields: [dealId], references: [id])
+  account   Account? @relation(fields: [accountId], references: [id])
+}
+
+model Payout {
+  id           String   @id @default(cuid())
+  userId       String
+  weekOf       DateTime
+  demoBooked   Int      @default(0)
+  demoAttended Int      @default(0)
+  closed       Int      @default(0)
+  amountUsd    Int      @default(0)
+  ledgerJson   Json?
+  createdAt    DateTime @default(now())
+  user         User     @relation(fields: [userId], references: [id])
+}
+
+model RetellConfig {
+  id             String   @id @default(cuid())
+  accountId      String   @unique
+  category       String?
+  greeting       String?
+  systemPrompt   String
+  transferNumber String?
+  sourceSite     String?
+  sourcePhone    String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  account        Account  @relation(fields: [accountId], references: [id])
+}
+
+model RetellAgent {
+  id                String        @id @default(cuid())
+  name              String        @unique
+  retellId          String?       @unique
+  agentType         String
+  voice             String?
+  phone             String?
+  phoneDisplay      String?
+  editedAt          DateTime?
+  editedBy          String?
+  isDefaultOutbound Boolean       @default(false)
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+  aiVoiceCalls      AIVoiceCall[]
+
+  @@index([agentType, isDefaultOutbound])
+}
+
+model CallEvent {
+  id          String   @id @default(cuid())
+  callId      String
+  type        String
+  durationSec Int?
+  sentiment   String?
+  meta        Json?
+  createdAt   DateTime @default(now())
+}
+
+/// Logs for outbound/inbound SMS messages
+model SmsLog {
+  id           String   @id @default(cuid())
+  accountId    String?
+  contactId    String?
+  userId       String?
+  to           String
+  from         String
+  body         String
+  status       String   @default("queued")
+  errorCode    String?
+  errorMessage String?
+  messageSid   String?  @unique
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  user         User?    @relation(fields: [userId], references: [id])
+  contact      Contact? @relation(fields: [contactId], references: [id])
+  account      Account? @relation(fields: [accountId], references: [id])
+
+  @@index([accountId])
+  @@index([contactId])
+  @@index([userId])
+  @@index([createdAt])
+}
+
+/// Talk:Listen ratio metrics for calls
+model CallMetrics {
+  id            String   @id @default(cuid())
+  callLogId     String   @unique
+  talkTimeMs    Int      @default(0)
+  listenTimeMs  Int      @default(0)
+  talkRatio     Float?
+  questionCount Int      @default(0)
+  pauseCount    Int      @default(0)
+  createdAt     DateTime @default(now())
+}
+
+/// Soft-sell script snippets
+model ScriptSnippet {
+  id         String   @id @default(cuid())
+  title      String
+  category   String
+  snippet    String
+  kpiImpact  String?
+  usageCount Int      @default(0)
+  createdBy  String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+/// Content cadence scheduler for Absence/Presence strategy
+model ContentSchedule {
+  id          String    @id @default(cuid())
+  userId      String?
+  scheduledAt DateTime
+  content     String
+  contentType String
+  channel     String?
+  status      String    @default("SCHEDULED")
+  visibility  String    @default("EXTERNAL")
+  notes       String?
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([userId, scheduledAt])
+}
+
+/// Post-mortem credit routing template
+model PostMortem {
+  id             String   @id @default(cuid())
+  dealId         String
+  ownerId        String
+  sponsorCredit  String?
+  teamCredit     String?
+  outcome        String
+  lessonsLearned String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([dealId])
+  @@index([ownerId])
+}
+
+/// Reputation scorecard tracking
+model ReputationScore {
+  id                String   @id @default(cuid())
+  userId            String
+  weekOf            DateTime
+  avgResponseMin    Int?
+  promiseKeptRate   Float?
+  npsScore          Int?
+  publicWins        Int      @default(0)
+  totalInteractions Int      @default(0)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@unique([userId, weekOf])
+  @@index([userId])
+}
+
+/// External roadmap items (Rival Fogger strategy)
+model RoadmapItem {
+  id         String   @id @default(cuid())
+  title      String
+  theme      String
+  visibility String   @default("INTERNAL")
+  jiraEpic   String?
+  status     String   @default("PLANNED")
+  quarter    String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([visibility, status])
+}
+
+/// Real-time leaderboard stats
+model LeaderboardEntry {
+  id             String   @id @default(cuid())
+  userId         String
+  period         String
+  periodStart    DateTime
+  totalCalls     Int      @default(0)
+  totalConnects  Int      @default(0)
+  totalDemos     Int      @default(0)
+  totalCloses    Int      @default(0)
+  totalRevenue   Int      @default(0)
+  connectRate    Float?
+  conversionRate Float?
+  lastUpdated    DateTime @default(now())
+
+  @@unique([userId, period, periodStart])
+  @@index([period, periodStart, totalRevenue])
+}
+
+/// AI call quality scores
+model CallQualityScore {
+  id              String   @id @default(cuid())
+  callLogId       String   @unique
+  overallScore    Float
+  talkListenScore Float?
+  sentimentScore  Float?
+  questionScore   Float?
+  outcomeScore    Float?
+  feedback        String?
+  strengths       Json?
+  improvements    Json?
+  createdAt       DateTime @default(now())
+
+  @@index([callLogId])
+  @@index([overallScore])
+}
+
+/// Automated follow-up sequence templates
+model FollowUpSequence {
+  id        String         @id @default(cuid())
+  name      String
+  trigger   String
+  isActive  Boolean        @default(true)
+  steps     Json
+  createdBy String?
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+  tasks     FollowUpTask[]
+
+  @@index([trigger, isActive])
+}
+
+/// Individual follow-up tasks
+model FollowUpTask {
+  id           String           @id @default(cuid())
+  sequenceId   String
+  accountId    String
+  contactId    String?
+  dealId       String?
+  userId       String?
+  channel      String
+  scheduledFor DateTime
+  status       String           @default("PENDING")
+  content      String?
+  sentAt       DateTime?
+  errorMessage String?
+  createdAt    DateTime         @default(now())
+  sequence     FollowUpSequence @relation(fields: [sequenceId], references: [id])
+
+  @@index([status, scheduledFor])
+  @@index([accountId])
+  @@index([userId])
+}
+
+/// Deal risk alerts
+model DealRiskAlert {
+  id              String    @id @default(cuid())
+  dealId          String
+  alertType       String
+  severity        String
+  message         String
+  suggestedAction String?
+  acknowledged    Boolean   @default(false)
+  acknowledgedBy  String?
+  acknowledgedAt  DateTime?
+  createdAt       DateTime  @default(now())
+
+  @@index([dealId, acknowledged])
+  @@index([severity, acknowledged])
+}
+
+/// Battle cards and competitive intelligence
+model BattleCard {
+  id            String    @id @default(cuid())
+  title         String
+  cardType      String
+  competitor    String?
+  category      String?
+  content       String
+  talkingPoints Json?
+  successRate   Float?
+  usageCount    Int       @default(0)
+  lastUsed      DateTime?
+  createdBy     String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([cardType, competitor])
+  @@index([successRate])
+}
+
+/// Power hour/blitz mode sessions
+model PowerHourSession {
+  id                 String    @id @default(cuid())
+  userId             String
+  startedAt          DateTime  @default(now())
+  endedAt            DateTime?
+  targetCallsPerHour Int       @default(15)
+  actualCalls        Int       @default(0)
+  connects           Int       @default(0)
+  demos              Int       @default(0)
+  isActive           Boolean   @default(true)
+  bonusMultiplier    Float?
+  sessionType        String    @default("SOLO")
+
+  @@index([userId, isActive])
+  @@index([startedAt])
+}
+
+/// Voice-to-CRM transcriptions
+model VoiceNote {
+  id            String    @id @default(cuid())
+  userId        String
+  accountId     String?
+  dealId        String?
+  audioUrl      String?
+  transcript    String
+  extractedData Json?
+  applied       Boolean   @default(false)
+  appliedAt     DateTime?
+  createdAt     DateTime  @default(now())
+
+  @@index([userId, applied])
+  @@index([accountId])
+}
+
+/// Team performance benchmarks
+model PerformanceBenchmark {
+  id              String   @id @default(cuid())
+  period          String
+  periodStart     DateTime
+  metric          String
+  teamAverage     Float
+  topPerformer    Float
+  bottomPerformer Float
+  calculatedAt    DateTime @default(now())
+
+  @@unique([period, periodStart, metric])
+  @@index([period, periodStart])
+}
+
+/// Smart lead assignment rules
+model LeadAssignmentRule {
+  id             String   @id @default(cuid())
+  name           String
+  priority       Int      @default(0)
+  isActive       Boolean  @default(true)
+  conditions     Json
+  assignTo       String?
+  maxLeadsPerDay Int?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  userId         String?
+  User           User?    @relation(fields: [userId], references: [id])
+
+  @@index([isActive, priority])
+}
+
+/// ML-based close probability scores
+model CloseProbabilityScore {
+  id             String   @id @default(cuid())
+  dealId         String   @unique
+  probability    Float
+  confidence     Float?
+  factors        Json?
+  lastCalculated DateTime @default(now())
+  modelVersion   String?
+
+  @@index([probability])
+  @@index([dealId])
+}
+
+/// Sentiment trend tracking
+model SentimentTrend {
+  id        String   @id @default(cuid())
+  accountId String?
+  dealId    String?
+  timestamp DateTime @default(now())
+  sentiment String
+  score     Float
+  source    String
+  sourceId  String?
+  notes     String?
+
+  @@index([accountId, timestamp])
+  @@index([dealId, timestamp])
+}
+
+/// Multi-touch attribution
+model AttributionTouch {
+  id          String   @id @default(cuid())
+  dealId      String
+  touchType   String
+  touchDate   DateTime
+  userId      String?
+  channel     String?
+  attribution Float?
+  notes       String?
+  createdAt   DateTime @default(now())
+
+  @@index([dealId, touchDate])
+}
+
+/// Daily personal goals
+model DailyGoal {
+  id             String   @id @default(cuid())
+  userId         String
+  date           DateTime
+  targetCalls    Int      @default(25)
+  targetConnects Int      @default(8)
+  targetDemos    Int      @default(2)
+  actualCalls    Int      @default(0)
+  actualConnects Int      @default(0)
+  actualDemos    Int      @default(0)
+  achieved       Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([userId, date])
+  @@index([userId, date])
+}
+
+/// SMS quick response templates
+model SmsTemplate {
+  id          String   @id @default(cuid())
+  name        String
+  category    String
+  content     String
+  variables   Json?
+  usageCount  Int      @default(0)
+  successRate Float?
+  createdBy   String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([category, isActive])
+  @@index([usageCount])
+}
+
+/// AI Voice Agent Call Sessions
+model AIVoiceCall {
+  id             String             @id @default(cuid())
+  accountId      String
+  contactId      String?
+  retellAgentId  String?
+  retellCallId   String?
+  phoneNumber    String
+  status         AIVoiceCallStatus  @default(PENDING)
+  callDirection  String             @default("OUTBOUND")
+  agentType      String             @default("FORSYTHE_OUTBOUND")
+  voice          String?
+  startedAt      DateTime?
+  endedAt        DateTime?
+  duration       Int?
+  transcript     String?
+  summary        String?
+  outcome        String?
+  recordingUrl   String?
+  zoomMeetingUrl String?
+  zoomMeetingId  String?
+  retryCount     Int                @default(0)
+  maxRetries     Int                @default(3)
+  nextRetryAt    DateTime?
+  userId         String?
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  user           User?              @relation(fields: [userId], references: [id])
+  retellAgent    RetellAgent?       @relation(fields: [retellAgentId], references: [id])
+  contact        Contact?           @relation(fields: [contactId], references: [id])
+  account        Account            @relation(fields: [accountId], references: [id])
+  callEvents     AIVoiceCallEvent[]
+
+  @@index([status, createdAt])
+  @@index([accountId])
+  @@index([retellCallId])
+  @@index([nextRetryAt])
+}
+
+/// AI Voice Call Events (for real-time tracking)
+model AIVoiceCallEvent {
+  id        String      @id @default(cuid())
+  callId    String
+  eventType String
+  timestamp DateTime    @default(now())
+  data      Json?
+  message   String?
+  call      AIVoiceCall @relation(fields: [callId], references: [id])
+
+  @@index([callId, timestamp])
+}
+
+/// Meeting Integration (Supports Zoom, Google Meet, and other providers)
+model Meeting {
+  id               String         @id @default(cuid())
+  accountId        String
+  contactId        String?
+  dealId           String?
+  userId           String?        // User who scheduled the meeting
+  meetingProvider  MeetingProvider @default(ZOOM)
+  providerMeetingId String       // ID from the meeting provider
+  meetingUrl       String
+  password         String?
+  startTime        DateTime
+  endTime          DateTime
+  duration         Int            // Duration in minutes
+  topic            String
+  agenda           String?
+  status           MeetingStatus  @default(SCHEDULED)
+  attendeeEmail    String?
+  attendeeName     String?
+  recordingUrl     String?
+  providerData     Json?          // Raw data from the meeting provider
+  timezone         String         @default("America/Chicago")
+  autoRecord       Boolean        @default(false)
+  allowRecording   Boolean        @default(true)
+  waitingRoom      Boolean        @default(false)
+  muteParticipants Boolean        @default(true)
+  joinBeforeHost   Boolean        @default(false)
+  followUpTaskId   String?        // ID of follow-up task after meeting
+  tenantId         String?        // For multi-tenant support
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @default(now())
+  contact          Contact?       @relation(fields: [contactId], references: [id])
+  account          Account        @relation(fields: [accountId], references: [id])
+  deal             Deal?          @relation(fields: [dealId], references: [id])
+  user             User?          @relation(fields: [userId], references: [id])
+  tenant           Tenant?        @relation(fields: [tenantId], references: [id])
+  meetingAttendances MeetingAttendance[]
+  meetingRecordings MeetingRecording[]
+
+  @@index([accountId])
+  @@index([startTime])
+  @@index([status])
+  @@index([tenantId])
+  @@index([userId])
+}
+
+/// Meeting Attendance Tracking
+model MeetingAttendance {
+  id         String            @id @default(cuid())
+  meetingId  String
+  contactId  String?
+  name       String
+  email      String
+  joinTime   DateTime?
+  leaveTime  DateTime?
+  duration   Int?              // Time spent in meeting (seconds)
+  status     AttendanceStatus  @default(PENDING)
+  recordingConsent Boolean     @default(false)
+  notes      String?
+  createdAt  DateTime          @default(now())
+  meeting    Meeting           @relation(fields: [meetingId], references: [id])
+  contact    Contact?          @relation(fields: [contactId], references: [id])
+
+  @@index([meetingId])
+  @@index([email])
+}
+
+/// Meeting Recording Management
+model MeetingRecording {
+  id           String      @id @default(cuid())
+  meetingId    String
+  recordingUrl String
+  recordingType String     // 'local', 'cloud', etc.
+  status       RecordingStatus @default(PENDING)
+  duration     Int?        // Duration in seconds
+  fileSize     Int?        // Size in bytes
+  downloadUrl  String?
+  playbackUrl  String?
+  createdAt    DateTime    @default(now())
+  processedAt  DateTime?
+  meeting      Meeting     @relation(fields: [meetingId], references: [id])
+
+  @@index([meetingId])
+  @@index([status])
+}
+
+/// Calendar Integration for Scheduling
+model CalendarIntegration {
+  id           String        @id @default(cuid())
+  userId       String
+  provider     CalendarProvider @default(GOOGLE)
+  providerId   String        // User ID from the calendar provider
+  accessToken  String
+  refreshToken String?
+  expiresAt    DateTime
+  scopes       String?       // OAuth scopes as JSON string
+  isPrimary    Boolean       @default(false)
+  isActive     Boolean       @default(true)
+  lastSyncAt   DateTime?
+  settings     Json?         // Provider-specific settings
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @default(now())
+  user         User          @relation(fields: [userId], references: [id])
+
+  @@unique([userId, provider])
+}
+
+/// Meeting Availability Scheduling
+model MeetingAvailability {
+  id            String   @id @default(cuid())
+  userId        String?
+  contactId     String?
+  accountId     String?
+  timezone      String   @default("America/Chicago")
+  scheduleType  ScheduleType @default(WORKING_HOURS)
+  startTime     String   // Format: "HH:MM" (24-hour)
+  endTime       String   // Format: "HH:MM" (24-hour)
+  daysOfWeek    Json?    // { "monday": true, "tuesday": false, ... }
+  bufferTime    Int      @default(15) // Buffer time in minutes before/after meeting
+  maxDailyMeetings Int?  // Max meetings per day
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @default(now())
+  user          User?    @relation(fields: [userId], references: [id])
+  contact       Contact? @relation(fields: [contactId], references: [id])
+  account       Account? @relation(fields: [accountId], references: [id])
+
+  @@index([userId])
+  @@index([contactId])
+  @@index([accountId])
+}
+
+enum MeetingProvider {
+  ZOOM
+  GOOGLE_MEET
+  MICROSOFT_TEAMS
+  CUSTOM
+}
+
+enum MeetingStatus {
+  SCHEDULED
+  STARTED
+  COMPLETED
+  CANCELLED
+  MISSED
+  RESCHEDULED
+}
+
+enum AttendanceStatus {
+  PENDING
+  JOINED
+  LEFT
+  NO_SHOW
+  CANCELLED
+}
+
+enum RecordingStatus {
+  PENDING
+  PROCESSING
+  AVAILABLE
+  FAILED
+  DELETED
+}
+
+enum CalendarProvider {
+  GOOGLE
+  OUTLOOK
+  APPLE
+  CUSTOM
+}
+
+enum ScheduleType {
+  WORKING_HOURS
+  CUSTOM_AVAILABILITY
+  BLOCKED_TIMES
+}
+
+/// AI Call Automation Rules
+model AICallAutomationRule {
+  id                String   @id @default(cuid())
+  name              String
+  isActive          Boolean  @default(true)
+  priority          Int      @default(0)
+  conditions        Json
+  agentType         String
+  retellAgentId     String?
+  delayMinutes      Int      @default(0)
+  maxRetries        Int      @default(3)
+  retryDelayHours   Int      @default(24)
+  businessHoursOnly Boolean  @default(true)
+  timezone          String   @default("America/Chicago")
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([isActive, priority])
+}
+
+/// Advanced Lead Scoring
+model LeadScore {
+  id             String   @id @default(cuid())
+  accountId      String
+  score          Float
+  scoreReasons   Json?
+  lastCalculated DateTime @default(now())
+  modelVersion   String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  account        Account  @relation(fields: [accountId], references: [id])
+
+  @@index([accountId])
+  @@index([score])
+}
+
+/// Lead Tags System
+model LeadTag {
+  id           String        @id @default(cuid())
+  name         String        @unique
+  color        String        @default("#6b7280")
+  description  String?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  leadTaggings LeadTagging[]
+}
+
+/// Lead-Tag Relationship
+model LeadTagging {
+  id        String   @id @default(cuid())
+  accountId String
+  tagId     String
+  addedAt   DateTime @default(now())
+  addedBy   String?
+  notes     String?
+  tag       LeadTag  @relation(fields: [tagId], references: [id])
+  account   Account  @relation(fields: [accountId], references: [id])
+
+  @@unique([accountId, tagId])
+  @@index([accountId])
+  @@index([tagId])
+}
+
+/// Unified Communication Feed
+model Communication {
+  id            String                 @id @default(cuid())
+  accountId     String
+  contactId     String?
+  type          CommunicationType
+  direction     CommunicationDirection
+  subject       String?
+  content       String
+  status        CommunicationStatus
+  sentAt        DateTime?
+  deliveredAt   DateTime?
+  readAt        DateTime?
+  errorReason   String?
+  metadata      Json?
+  createdAt     DateTime               @default(now())
+  updatedAt     DateTime               @updatedAt
+  contact       Contact?               @relation(fields: [contactId], references: [id])
+  account       Account                @relation(fields: [accountId], references: [id])
+  emailTracking EmailTracking[]
+
+  @@index([accountId, createdAt])
+  @@index([type, direction])
+  @@index([status])
+}
+
+/// Contact Relationship Mapping
+model ContactRelationship {
+  id               String   @id @default(cuid())
+  primaryContactId String
+  relatedContactId String
+  relationshipType String
+  strength         Int      @default(50)
+  notes            String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  relatedContact   Contact  @relation("RelatedContact", fields: [relatedContactId], references: [id])
+  primaryContact   Contact  @relation("PrimaryContact", fields: [primaryContactId], references: [id])
+
+  @@unique([primaryContactId, relatedContactId, relationshipType])
+  @@index([primaryContactId])
+  @@index([relatedContactId])
+}
+
+/// Email Campaign Management
+model EmailCampaign {
+  id              String              @id @default(cuid())
+  name            String
+  subject         String
+  body            String
+  status          EmailCampaignStatus @default(DRAFT)
+  scheduledAt     DateTime?
+  sentAt          DateTime?
+  totalRecipients Int                 @default(0)
+  deliveredCount  Int                 @default(0)
+  openCount       Int                 @default(0)
+  clickCount      Int                 @default(0)
+  bounceCount     Int                 @default(0)
+  spamCount       Int                 @default(0)
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @default(now())
+  emailTemplateId String?
+  createdBy       String?
+  sentBy          String?
+  emailTemplate   EmailTemplate?      @relation(fields: [emailTemplateId], references: [id])
+
+  @@index([status])
+  @@index([scheduledAt])
+}
+
+/// Email Templates
+model EmailTemplate {
+  id             String          @id @default(cuid())
+  name           String
+  subject        String
+  body           String
+  category       String?
+  isDefault      Boolean         @default(false)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  createdBy      String?
+  emailCampaigns EmailCampaign[]
+
+  @@index([category])
+  @@index([isDefault])
+}
+
+/// Email Tracking for opens/clicks
+model EmailTracking {
+  id              String            @id @default(cuid())
+  communicationId String
+  type            EmailTrackingType
+  occurredAt      DateTime          @default(now())
+  ipAddress       String?
+  userAgent       String?
+  metadata        Json?
+  communication   Communication     @relation(fields: [communicationId], references: [id])
+
+  @@index([communicationId, type])
+  @@index([occurredAt])
+}
+
+/// Workflow System
+model Workflow {
+  id                   String                @id @default(cuid())
+  name                 String
+  description          String?
+  status               WorkflowStatus        @default(DISABLED)
+  triggers             Json
+  steps                Json
+  priority             Int                   @default(0)
+  maxExecutions        Int?
+  executionsCount      Int                   @default(0)
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @default(now())
+  lastExecutedAt       DateTime?
+  createdBy            String?
+  tenantId             String?               // For multi-tenant support
+  settings             Json?                 // Additional workflow settings
+  version              Int                   @default(1) // For workflow versioning
+  conditions           Json?                 // Advanced conditions for execution
+  tags                 String?               // Workflow tags as JSON string
+  tenant               Tenant?               @relation(fields: [tenantId], references: [id])
+  workflowExecutions   WorkflowExecution[]
+  workflowTriggers     WorkflowTrigger[]
+  workflowVariables    WorkflowVariable[]
+  workflowSchedules    WorkflowSchedule[]
+
+  @@index([status])
+  @@index([priority])
+  @@index([tenantId])
+}
+
+/// Workflow Execution History
+model WorkflowExecution {
+  id                 String                  @id @default(cuid())
+  workflowId         String
+  workflowVersion    Int                     @default(1) // Track which version of workflow was executed
+  accountId          String?
+  contactId          String?
+  userId             String?                 // User who triggered the workflow (if applicable)
+  status             WorkflowExecutionStatus @default(PENDING)
+  startedAt          DateTime                @default(now())
+  completedAt        DateTime?
+  executionLog       Json?                   // Detailed execution log
+  error              String?
+  executionTimeMs    Int?                    // Execution time in milliseconds
+  triggerEvent       Json?                   // Event that triggered this execution
+  variablesSnapshot  Json?                   // Snapshot of variables at execution time
+  retryCount         Int                     @default(0) // For retry logic
+  maxRetries         Int                     @default(3) // Max retries allowed
+  nextRetryAt        DateTime?               // When to retry if failed
+  tenantId           String?                 // For multi-tenant support
+  contact            Contact?                @relation(fields: [contactId], references: [id])
+  account            Account?                @relation(fields: [accountId], references: [id])
+  user               User?                   @relation(fields: [userId], references: [id])
+  workflow           Workflow                @relation(fields: [workflowId], references: [id])
+  tenant             Tenant?                 @relation(fields: [tenantId], references: [id])
+
+  @@index([workflowId, status])
+  @@index([status])
+  @@index([startedAt])
+  @@index([accountId])
+  @@index([tenantId])
+  @@index([nextRetryAt])
+  workflowActionExecutions WorkflowActionExecution[]
+  workflowSchedules WorkflowSchedule[]
+}
+
+/// Workflow Triggers
+model WorkflowTrigger {
+  id          String              @id @default(cuid())
+  workflowId  String
+  triggerType WorkflowTriggerType
+  conditions  Json?
+  createdAt   DateTime            @default(now())
+  workflow    Workflow            @relation(fields: [workflowId], references: [id])
+
+  @@index([triggerType])
+}
+
+/// Advanced Calendar System
+model Calendar {
+  id               String          @id @default(cuid())
+  name             String
+  type             CalendarType    @default(PRIMARY)
+  color            String          @default("#3b82f6")
+  isPrimary        Boolean         @default(false)
+  isVisible        Boolean         @default(true)
+  userId           String?
+  externalId       String?
+  externalProvider String?
+  syncToken        String?
+  lastSyncedAt     DateTime?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @default(now())
+  user             User?           @relation(fields: [userId], references: [id])
+  calendarEvents   CalendarEvent[]
+
+  @@index([userId])
+  @@index([type])
+}
+
+/// Calendar Events
+model CalendarEvent {
+  id              String              @id @default(cuid())
+  title           String
+  description     String?
+  start           DateTime
+  end             DateTime
+  timezone        String              @default("America/Chicago")
+  location        String?
+  attendees       Json?
+  status          CalendarEventStatus @default(CONFIRMED)
+  visibility      EventVisibility     @default(PRIVATE)
+  isAllDay        Boolean             @default(false)
+  isRecurring     Boolean             @default(false)
+  recurrenceRule  String?
+  calendarId      String
+  accountId       String?
+  contactId       String?
+  meetingLink     String?
+  meetingProvider String?
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @default(now())
+  contact         Contact?            @relation(fields: [contactId], references: [id])
+  account         Account?            @relation(fields: [accountId], references: [id])
+  calendar        Calendar            @relation(fields: [calendarId], references: [id])
+  reminders       EventReminder[]
+
+  @@index([start, end])
+  @@index([calendarId])
+  @@index([accountId])
+}
+
+/// Event Reminders
+model EventReminder {
+  id            String        @id @default(cuid())
+  eventId       String
+  minutesBefore Int
+  reminderType  ReminderType  @default(EMAIL)
+  isSent        Boolean       @default(false)
+  sentAt        DateTime?
+  createdAt     DateTime      @default(now())
+  calendarEvent CalendarEvent @relation(fields: [eventId], references: [id])
+
+  @@index([eventId, minutesBefore])
+}
+
+/// Advanced Sales Analytics
+model SalesAnalytics {
+  id        String   @id @default(cuid())
+  userId    String?
+  accountId String?
+  date      DateTime
+  metric    String
+  value     Float
+  source    String
+  metadata  Json?
+  createdAt DateTime @default(now())
+  account   Account? @relation(fields: [accountId], references: [id])
+  user      User?    @relation(fields: [userId], references: [id])
+
+  @@unique([userId, accountId, date, metric])
+  @@index([userId, date])
+  @@index([accountId, date])
+  @@index([metric])
+}
+
+/// Reputation Management
+model Review {
+  id            String       @id @default(cuid())
+  platform      String
+  businessName  String?
+  accountId     String?
+  reviewerName  String
+  reviewerEmail String?
+  rating        Int
+  title         String?
+  content       String
+  response      String?
+  respondedAt   DateTime?
+  respondedBy   String?
+  isVerified    Boolean      @default(false)
+  isPublic      Boolean      @default(true)
+  reviewUrl     String?
+  status        ReviewStatus @default(PENDING)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @default(now())
+  account       Account?     @relation(fields: [accountId], references: [id])
+
+  @@index([platform, createdAt])
+  @@index([accountId])
+  @@index([rating])
+  @@index([status])
+}
+
+/// Customer Feedback
+model CustomerFeedback {
+  id              String         @id @default(cuid())
+  accountId       String
+  contactId       String?
+  type            FeedbackType   @default(GENERAL)
+  rating          Int?
+  title           String?
+  content         String
+  sentiment       SentimentType?
+  isPublic        Boolean        @default(false)
+  respondedAt     DateTime?
+  respondedBy     String?
+  responseContent String?
+  status          FeedbackStatus @default(OPEN)
+  source          String
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @default(now())
+  contact         Contact?       @relation(fields: [contactId], references: [id])
+  account         Account        @relation(fields: [accountId], references: [id])
+
+  @@index([status, createdAt])
+  @@index([accountId])
+  @@index([sentiment])
+}
+
+/// Agency/White-label Features
+model Tenant {
+  id                   String                @id @default(cuid())
+  name                 String
+  subdomain            String                @unique
+  logoUrl              String?
+  faviconUrl           String?
+  primaryColor         String                @default("#3b82f6")
+  secondaryColor       String                @default("#64748b")
+  accentColor          String                @default("#10b981")
+  theme                String                @default("default")
+  settings             Json?
+  isWhiteLabel         Boolean               @default(false)
+  isActive             Boolean               @default(true)
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @default(now())
+  tenantClientAccounts TenantClientAccount[]
+  tenantSettings       TenantSetting[]
+  users                User[]
+  meetings             Meeting[]
+  workflows            Workflow[]
+  workflowExecutions   WorkflowExecution[]
+
+  @@index([subdomain])
+  @@index([isActive])
+}
+
+/// Tenant-specific settings
+model TenantSetting {
+  id        String   @id @default(cuid())
+  tenantId  String
+  key       String
+  value     String
+  type      String   @default("string")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+  tenant    Tenant   @relation(fields: [tenantId], references: [id])
+
+  @@unique([tenantId, key])
+}
+
+/// Client accounts under a tenant
+model TenantClientAccount {
+  id         String             @id @default(cuid())
+  tenantId   String
+  accountId  String
+  status     TenantClientStatus @default(ACTIVE)
+  assignedTo String?
+  createdAt  DateTime           @default(now())
+  updatedAt  DateTime           @default(now())
+  account    Account            @relation(fields: [accountId], references: [id])
+  tenant     Tenant             @relation(fields: [tenantId], references: [id])
+
+  @@unique([tenantId, accountId])
+  @@index([status])
+}
+
+/// AI Content Generation
+model AIContent {
+  id          String          @id @default(cuid())
+  userId      String?
+  type        AIContentType
+  inputPrompt String
+  content     String
+  contentType String?
+  category    String?
+  status      AIContentStatus @default(GENERATED)
+  originalId  String?
+  modelUsed   String?
+  tokensUsed  Int?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @default(now())
+  user        User?           @relation(fields: [userId], references: [id])
+
+  @@index([type, status])
+  @@index([userId])
+  @@index([createdAt])
+}
+
+/// Performance Analytics
+model PerformanceMetric {
+  id          String   @id @default(cuid())
+  userId      String?
+  accountId   String?
+  metricType  String
+  value       Float
+  period      String
+  periodStart DateTime
+  periodEnd   DateTime
+  benchmark   Float?
+  variance    Float?
+  target      Float?
+  metadata    Json?
+  createdAt   DateTime @default(now())
+  account     Account? @relation(fields: [accountId], references: [id])
+  user        User?    @relation(fields: [userId], references: [id])
+
+  @@index([userId, metricType, periodStart])
+  @@index([accountId, metricType, periodStart])
+  @@index([metricType, period])
+}
+
+/// AI Predictive Lead Scoring
+model AIPredictiveScore {
+  id                 String   @id @default(cuid())
+  accountId          String
+  score              Float
+  scoreReasons       Json?
+  predictedValue     Float?
+  successProbability Float?
+  lastUpdated        DateTime @default(now())
+  modelVersion       String
+  createdAt          DateTime @default(now())
+  account            Account  @relation(fields: [accountId], references: [id])
+
+  @@index([accountId])
+  @@index([score])
+  @@index([successProbability])
+}
+
+/// AI Next-Best-Action Suggestions
+model AINextBestAction {
+  id              String    @id @default(cuid())
+  accountId       String
+  contactId       String?
+  actionType      String
+  suggestedAction String
+  priority        Int
+  confidence      Float?
+  isCompleted     Boolean   @default(false)
+  completedAt     DateTime?
+  createdAt       DateTime  @default(now())
+  contact         Contact?  @relation(fields: [contactId], references: [id])
+  account         Account   @relation(fields: [accountId], references: [id])
+
+  @@index([accountId, priority])
+  @@index([isCompleted])
+}
+
+/// AI Anomaly Detection
+model AIAnomalyDetection {
+  id            String    @id @default(cuid())
+  metricType    String
+  value         Float
+  expectedValue Float
+  anomalyScore  Float
+  severity      String
+  description   String
+  detectedAt    DateTime  @default(now())
+  resolvedAt    DateTime?
+  isResolved    Boolean   @default(false)
+
+  @@index([metricType, detectedAt])
+  @@index([severity])
+  @@index([isResolved])
+}
+
+/// Channel Optimization
+model ChannelOptimization {
+  id                 String    @id @default(cuid())
+  accountId          String
+  preferredChannel   String
+  effectivenessScore Float
+  lastUsedAt         DateTime?
+  totalEngagements   Int       @default(0)
+  successRate        Float?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @default(now())
+  account            Account   @relation(fields: [accountId], references: [id])
+
+  @@index([accountId, preferredChannel])
+  @@index([effectivenessScore])
+}
+
+/// AI-Generated Content
+model AIGeneratedContent {
+  id              String    @id @default(cuid())
+  userId          String?
+  accountId       String?
+  channel         String
+  content         String
+  originalPrompt  String?
+  personalization Json?
+  isUsed          Boolean   @default(false)
+  usedAt          DateTime?
+  engagementRate  Float?
+  createdAt       DateTime  @default(now())
+  account         Account?  @relation(fields: [accountId], references: [id])
+  user            User?     @relation(fields: [userId], references: [id])
+
+  @@index([userId, channel])
+  @@index([accountId, channel])
+  @@index([isUsed])
+}
+
+/// Workflow Intelligence
+model WorkflowIntelligence {
+  id                String    @id @default(cuid())
+  workflowId        String    @unique
+  successRate       Float?
+  avgTimeToComplete Float?
+  recommendations   Json?
+  lastOptimizedAt   DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @default(now())
+}
+
+/// Smart Meeting Scheduling
+model SmartMeetingSchedule {
+  id                String    @id @default(cuid())
+  accountId         String
+  contactId         String?
+  suggestedTime     DateTime
+  timezone          String
+  confidence        Float?
+  autoGeneratedLink String?
+  reminderSent      Boolean   @default(false)
+  reminderTime      DateTime?
+  createdAt         DateTime  @default(now())
+  contact           Contact?  @relation(fields: [contactId], references: [id])
+  account           Account   @relation(fields: [accountId], references: [id])
+
+  @@index([accountId, suggestedTime])
+  @@index([contactId])
+  @@index([confidence])
+}
+
+/// Dynamic Pipeline Scoring
+model DynamicPipelineScore {
+  id               String   @id @default(cuid())
+  dealId           String   @unique
+  predictedValue   Float?
+  closeProbability Float?
+  stageProbability Json?
+  riskFactors      Json?
+  recommendations  Json?
+  lastUpdated      DateTime @default(now())
+  deal             Deal     @relation(fields: [dealId], references: [id])
+
+  @@index([closeProbability])
+}
+
+/// Presentation-Ready Reports
+model PresentationReport {
+  id          String    @id @default(cuid())
+  userId      String?
+  title       String
+  reportType  String
+  data        Json
+  format      String
+  status      String
+  exportedAt  DateTime?
+  downloadUrl String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @default(now())
+  user        User?     @relation(fields: [userId], references: [id])
+
+  @@index([userId, reportType])
+  @@index([status])
+}
+
+/// Widget Layout Configuration
+model WidgetLayout {
+  id        String   @id @default(cuid())
+  userId    String
+  page      String
+  layout    Json
+  isDefault Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+
+  @@unique([userId, page])
+  @@index([isDefault])
+}
+
+enum Role {
+  ADMIN
+  SETTER
+  CLOSER
+}
+
+enum AccountStatus {
+  ACTIVE
+  INACTIVE
+  LOST
+  DO_NOT_CALL
+}
+
+enum Stage {
+  NEW
+  ATTEMPTING
+  CONNECTED
+  INTERESTED
+  DEMO_BOOKED
+  DEMO_COMPLETED
+  WON
+  LOST
+  NURTURE
+}
+
+enum CallOutcome {
+  NO_ANSWER
+  VOICEMAIL
+  CONNECTED
+  QUALIFIED
+  DEMO_SET
+  DEMO_COMPLETED
+  NOT_INTERESTED
+  DO_NOT_CALL
+  CALLBACK
+}
+
+enum AIVoiceCallStatus {
+  PENDING
+  INITIATING
+  RINGING
+  IN_PROGRESS
+  COMPLETED
+  FAILED
+  CANCELLED
+  RETRY_SCHEDULED
+}
+
+enum CommunicationType {
+  SMS
+  EMAIL
+  CALL
+  VOICEMAIL
+  SOCIAL_MEDIA
+  WHATSAPP
+  MESSENGER
+}
+
+enum CommunicationDirection {
+  INBOUND
+  OUTBOUND
+}
+
+enum CommunicationStatus {
+  DRAFT
+  SCHEDULED
+  SENT
+  DELIVERED
+  READ
+  FAILED
+}
+
+enum EmailCampaignStatus {
+  DRAFT
+  SCHEDULED
+  SENDING
+  SENT
+  CANCELLED
+}
+
+enum EmailTrackingType {
+  DELIVERED
+  OPENED
+  CLICKED
+  BOUNCED
+  SPAM
+  UNSUBSCRIBED
+}
+
+enum WorkflowStatus {
+  DRAFT
+  TEST
+  ENABLED
+  DISABLED
+  ARCHIVED
+}
+
+enum WorkflowExecutionStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum WorkflowTriggerType {
+  NEW_LEAD
+  STATUS_CHANGED
+  DATE_REACHED
+  CALL_CONNECTED
+  DEMO_BOOKED
+  EMAIL_OPENED
+  SMS_REPLIED
+  CUSTOM
+  FORM_SUBMITTED
+  WEBSITE_VISIT
+  DEAL_STAGE_CHANGED
+  MEETING_SCHEDULED
+  PAYMENT_RECEIVED
+  TASK_COMPLETED
+  USER_LOGIN
+  CAMPAIGN_ENGAGEMENT
+  SLIDING_TIME_WINDOW
+}
+
+/// Workflow Variables for Dynamic Content
+model WorkflowVariable {
+  id         String   @id @default(cuid())
+  workflowId String
+  name       String   // Variable name
+  type       String   // String, Number, Boolean, Json, Date
+  defaultValue Json?  // Default value for the variable
+  isRequired Boolean  @default(false)
+  description String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  workflow   Workflow @relation(fields: [workflowId], references: [id])
+
+  @@unique([workflowId, name])
+}
+
+/// Workflow Action Types (for defining what actions are available)
+model WorkflowAction {
+  id          String   @id @default(cuid())
+  name        String   // Name of the action (e.g., "Send Email", "Create Task")
+  description String?
+  category    String   // Category (e.g., "Communication", "CRM", "Scheduling")
+  icon        String?  // Icon for UI
+  settingsSchema Json? // JSON schema for action settings
+  isSystem    Boolean  @default(false) // Whether this is a built-in action
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  workflowActionExecutions WorkflowActionExecution[]
+}
+
+/// Workflow Action Executions (logs of actions performed)
+model WorkflowActionExecution {
+  id              String                    @id @default(cuid())
+  executionId     String
+  actionId        String
+  status          WorkflowActionStatus      @default(PENDING)
+  startedAt       DateTime                  @default(now())
+  completedAt     DateTime?
+  inputParameters Json?                     // Input parameters passed to action
+  outputResult    Json?                     // Result returned by action
+  error           String?
+  executionTimeMs Int?                      // How long the action took
+  workflowExecution WorkflowExecution       @relation(fields: [executionId], references: [id])
+  workflowAction  WorkflowAction            @relation(fields: [actionId], references: [id])
+
+  @@index([executionId])
+  @@index([actionId])
+}
+
+enum WorkflowActionStatus {
+  PENDING
+  EXECUTING
+  COMPLETED
+  FAILED
+  SKIPPED
+}
+
+/// Workflow Scheduling for Delayed Actions
+model WorkflowSchedule {
+  id           String   @id @default(cuid())
+  workflowId   String
+  executionId  String?
+  scheduledAt  DateTime // When to execute
+  status       WorkflowScheduleStatus @default(PENDING)
+  action       Json     // Action to execute
+  context      Json?    // Context data for the action 
+  createdAt    DateTime @default(now())
+  processedAt  DateTime?
+  error        String?
+  workflow     Workflow @relation(fields: [workflowId], references: [id])
+  workflowExecution WorkflowExecution? @relation(fields: [executionId], references: [id])
+
+  @@index([scheduledAt])
+  @@index([status])
+  @@index([workflowId])
+}
+
+enum WorkflowScheduleStatus {
+  PENDING
+  EXECUTED
+  FAILED
+  CANCELLED
+}
+
+enum CalendarType {
+  PRIMARY
+  SHARED
+  GROUP
+  RESOURCE
+}
+
+enum CalendarEventStatus {
+  TENTATIVE
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+}
+
+enum EventVisibility {
+  PUBLIC
+  PRIVATE
+  CONFIDENTIAL
+}
+
+enum ReminderType {
+  EMAIL
+  SMS
+  NOTIFICATION
+  DESKTOP
+}
+
+enum ReviewStatus {
+  PENDING
+  APPROVED
+  HIDDEN
+  SPAM
+  FLAGGED
+}
+
+enum FeedbackType {
+  GENERAL
+  COMPLIMENT
+  COMPLAINT
+  SUGGESTION
+  NPS
+}
+
+enum SentimentType {
+  POSITIVE
+  NEUTRAL
+  NEGATIVE
+}
+
+enum FeedbackStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+enum TenantClientStatus {
+  ACTIVE
+  INACTIVE
+  PENDING
+  SUSPENDED
+}
+
+enum AIContentType {
+  EMAIL
+  SOCIAL_POST
+  SALES_SCRIPT
+  BLOG_POST
+  PROPOSAL
+  SMS
+  CUSTOM
+}
+
+enum AIContentStatus {
+  GENERATED
+  APPROVED
+  REJECTED
+  MODIFIED
+}
+
+/// Store results of tactical outreach research
+model ResearchResult {
+  id            String   @id @default(cuid())
+  targetId      String   @unique // ID of the target being researched
+  userId        String?  // User who performed the research
+  targetName    String
+  targetLocation String
+  targetVertical String?
+  researchData  Json     // Full research result data
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user User? @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}

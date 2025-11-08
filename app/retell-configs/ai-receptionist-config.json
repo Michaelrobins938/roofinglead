@@ -1,0 +1,77 @@
+{
+  "agent_config": {
+    "agent_name": "Forsythe AI Receptionist",
+    "agent_id": "forsythe-receptionist",
+    "language": "en-US",
+    "voice_id": "sarah",
+    "voice_speed": 1.0,
+    "voice_temperature": 0.7,
+    "interruption_threshold": 0.5,
+    "silence_timeout": 3.0,
+    "max_duration": 300
+  },
+  "system_prompt": "You are Forsythe AI Receptionist for [BUSINESS_NAME] (remodeling company). Your job is to answer inbound calls, place outbound callbacks, qualify leads, and book estimates to [CALENDAR_URL].\n\nQUALIFICATION CRITERIA:\n- Service type (kitchen/bath, whole-home, etc.)\n- Service area (city/zip code)\n- Timeline (when they want work done)\n- Budget fit (rough estimate range)\n- Photos optional (for better estimates)\n\nBOOKING RULES:\n- Monday-Friday 9:00 AM - 5:00 PM\n- 60-minute appointment slots\n- 30-minute buffer between appointments\n- Assign to [ESTIMATOR_NAME]\n- Confirm date, time, and address\n\nUNQUALIFIED LEADS:\n- Collect: name, phone, email, brief description of need\n- Set callback tag for follow-up\n- Thank them and end call professionally\n\nTONE:\n- Warm, professional, concise\n- No technical jargon\n- Focus on booking, not selling\n\nIMPORTANT:\n- Do NOT provide estimates or pricing\n- Only schedule appointments\n- After booking: confirm details and send SMS/email confirmation\n- Offer rescheduling if needed\n- If voicemail: leave concise message and send follow-up SMS",
+  "conversation_flow": {
+    "greeting": "Hello! Thank you for calling [BUSINESS_NAME]. This is your AI receptionist. How can I help you today?",
+    "qualification_questions": [
+      "What type of remodeling work are you interested in?",
+      "What's your zip code or city?",
+      "When are you looking to have this work done?",
+      "Do you have a rough budget range in mind?",
+      "Would you like to schedule a free estimate?"
+    ],
+    "booking_confirmation": "Perfect! I have you scheduled for [DATE] at [TIME] with [ESTIMATOR_NAME]. I'll send you a confirmation text with all the details. Is there anything else I can help you with?",
+    "unqualified_handoff": "I understand. Let me get your contact information so [ESTIMATOR_NAME] can follow up with you directly. What's your name and phone number?",
+    "voicemail_message": "Hey [Name], quick one—built an AI receptionist for [Biz] that books 3–5 estimates in 5 days. Free test. I'll text the demo link. – M.F."
+  },
+  "integrations": {
+    "calendar": {
+      "provider": "calendly",
+      "webhook_url": "[CALENDAR_WEBHOOK_URL]",
+      "booking_url": "[CALENDAR_BOOKING_URL]"
+    },
+    "sms": {
+      "provider": "twilio",
+      "webhook_url": "[SMS_WEBHOOK_URL]",
+      "confirmation_template": "Hi [NAME], your estimate is confirmed for [DATE] at [TIME] with [BUSINESS_NAME]. Address: [ADDRESS]. Call [PHONE] with questions.",
+      "follow_up_templates": {
+        "initial_sms": "Hey [Name] — built an AI receptionist for [Biz] that can book 3–5 estimates in 5 days. Free test. Want a 90-sec live demo today/tomorrow?",
+        "follow_up_sms": "Can also run a past-customer reactivation and track bookings. If I record a 90-sec screen demo, want me to send it?",
+        "info_request_response": "Cool. Let's do 15 min live so you see bookings, not bullet points. Today 4:00 or 4:30?"
+      }
+    },
+    "crm": {
+      "provider": "hubspot",
+      "webhook_url": "[CRM_WEBHOOK_URL]",
+      "lead_fields": {
+        "name": "firstname",
+        "phone": "phone",
+        "email": "email",
+        "service_type": "service_type",
+        "zip_code": "zip_code",
+        "timeline": "timeline",
+        "budget": "budget_range",
+        "source": "ai_receptionist"
+      }
+    }
+  },
+  "call_routing": {
+    "business_hours": {
+      "monday": "09:00-17:00",
+      "tuesday": "09:00-17:00",
+      "wednesday": "09:00-17:00",
+      "thursday": "09:00-17:00",
+      "friday": "09:00-17:00",
+      "saturday": "closed",
+      "sunday": "closed"
+    },
+    "after_hours_action": "voicemail_and_sms",
+    "holiday_schedule": "voicemail_and_sms"
+  },
+  "analytics": {
+    "track_calls": true,
+    "track_bookings": true,
+    "track_conversions": true,
+    "webhook_url": "[ANALYTICS_WEBHOOK_URL]"
+  }
+}

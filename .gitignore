@@ -1,0 +1,40 @@
+.vercel
+.env
+.env.local
+.env.production
+.env.*.local
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnp/
+.pnp.js
+.next/
+.nuxt/
+dist/
+build/
+*.local
+logs/
+*.csv
+# Database files
+*.db
+*.db-journal
+# System files
+.DS_Store
+Thumbs.db
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+sessions/
+# OS generated files
+ehthumbs.db
+Icon?
+._*
+
+# Sensitive files
+config/
+secrets/
+credentials.json
+credentials/

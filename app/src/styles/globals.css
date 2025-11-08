@@ -1,0 +1,24 @@
+/* Basic Reset */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Core Variables */
+:root {
+  --surface: 17 26 30;
+  --text: 236 232 225;
+  --gold: 198 164 98;
+}
+
+/* Base Styles */
+body {
+  background-color: rgb(var(--surface));
+  color: rgb(var(--text));
+}
+
+/* Fix CSS errors */
+selector:has(> *) {
+  transform-origin: center;
+}
+
+/* Remove problematic properties */

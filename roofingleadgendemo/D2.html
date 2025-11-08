@@ -1,0 +1,1559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elite Roofing CRM - AI Lead Engine Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+
+        /* Custom Dark Mode Styling */
+        body {
+            background-color: #1a1a1a;
+            color: #e0e0e0;
+        }
+        .sidebar {
+            background-color: #2a2a2a;
+            color: #f0f0f0;
+            box-shadow: 2px 0 8px rgba(0,0,0,0.4);
+        }
+        .main-content {
+            background-color: #1a1a1a;
+        }
+        .card {
+            background-color: #2a2a2a;
+            border: 1px solid #3a3a3a;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            color: #f0f0f0;
+        }
+        .enterprise-card {
+            background: linear-gradient(145deg, #2a2a2a, #333333);
+            border: 1px solid #4a4a4a;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+        }
+        .card-header {
+            color: #ffffff;
+        }
+        .metric-value {
+            color: #d1d5db;
+        }
+        .text-green-500 { color: #84cc16; }
+        .text-blue-500 { color: #3b82f6; }
+        .text-red-500 { color: #ef4444; }
+        .text-purple-500 { color: #a855f7; }
+        .text-orange-500 { color: #f97316; }
+        .text-yellow-500 { color: #f59e0b; }
+
+        .kpi-circle {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            background-color: #3a3a3a;
+            box-shadow: 0 0 10px rgba(0,0,0,0.5);
+            border: 2px solid;
+            transition: all 0.3s ease-in-out;
+            cursor: pointer;
+        }
+        .kpi-circle:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.6);
+        }
+        .kpi-circle .value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #ffffff;
+        }
+        .kpi-circle .label {
+            font-size: 0.8rem;
+            color: #ccc;
+        }
+        .kpi-circle .trend {
+            position: absolute;
+            bottom: 5px;
+            right: 5px;
+            font-size: 0.9rem;
+        }
+
+        /* Animations */
+        .typing-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #3b82f6;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+        .typing-indicator:nth-child(2) { animation-delay: 0.2s; }
+        .typing-indicator:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+
+        .bounce-in {
+            animation: bounceIn 1s ease-out;
+        }
+        @keyframes bounceIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.05); }
+            70% { transform: scale(0.9); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .slide-in-right {
+            animation: slideInRight 0.8s ease-out forwards;
+        }
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .status-live {
+            animation: blink 1.5s infinite;
+        }
+        @keyframes blink {
+            0%, 49% { opacity: 1; }
+            50%, 99% { opacity: 0.4; }
+            100% { opacity: 1; }
+        }
+
+        .shimmer {
+            position: relative;
+            overflow: hidden;
+        }
+        .shimmer::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            transform: translateX(-100%);
+            background-image: linear-gradient(
+                90deg,
+                rgba(255, 255, 255, 0) 0,
+                rgba(255, 255, 255, 0.2) 20%,
+                rgba(255, 255, 255, 0.5) 60%,
+                rgba(255, 255, 255, 0)
+            );
+            animation: shimmerEffect 2s infinite;
+        }
+        @keyframes shimmerEffect {
+            100% {
+                transform: translateX(100%);
+            }
+        }
+
+        /* Roof Estimator Custom Styles */
+        .drop-zone {
+            border: 2px dashed #3b82f6;
+            transition: all 0.3s ease;
+            background: rgba(59, 130, 246, 0.1);
+        }
+        .drop-zone:hover {
+            border-color: #60a5fa;
+            background: rgba(59, 130, 246, 0.2);
+        }
+        .drop-zone.drag-over {
+            border-color: #10b981;
+            background: rgba(16, 185, 129, 0.2);
+            transform: scale(1.02);
+        }
+        .progress-step {
+            transition: all 0.3s ease;
+        }
+        .progress-step.active {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.4);
+        }
+        .progress-step.completed {
+            background: linear-gradient(135deg, #10b981, #059669);
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.4);
+        }
+        .estimate-item {
+            background: rgba(59, 130, 246, 0.1);
+            border-left: 4px solid #3b82f6;
+            transition: all 0.3s ease;
+        }
+        .estimate-item:hover {
+            background: rgba(59, 130, 246, 0.2);
+            transform: translateX(4px);
+        }
+        .confidence-badge {
+            background: linear-gradient(135deg, #10b981, #059669);
+            animation: pulse-glow 2s infinite;
+        }
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 5px rgba(16, 185, 129, 0.5); }
+            50% { box-shadow: 0 0 20px rgba(16, 185, 129, 0.8); }
+        }
+
+        /* Map custom icon styling */
+        .custom-div-icon {
+            background: none;
+            border: none;
+        }
+        .leaflet-popup-content-wrapper, .leaflet-popup-tip {
+            background: #3a3a3a !important;
+            color: #f0f0f0 !important;
+            border-radius: 8px !important;
+        }
+        .leaflet-popup-content {
+            font-size: 0.9rem !important;
+        }
+
+    </style>
+</head>
+<body class="flex min-h-screen">
+
+    <!-- Sidebar - Global Navigation -->
+    <aside class="sidebar w-64 p-6 flex flex-col justify-between">
+        <div>
+            <div class="flex items-center space-x-3 mb-10">
+                <i data-lucide="home" class="w-8 h-8 text-blue-500"></i>
+                <div>
+                    <div class="text-xl font-bold text-white">Elite Roofing</div>
+                    <div class="text-xs text-gray-400">AI Lead Engine Pro</div>
+                </div>
+            </div>
+
+            <nav class="space-y-4">
+                <a href="#dashboard" class="flex items-center space-x-3 text-gray-400 hover:text-white hover:bg-gray-700/50 p-3 rounded-lg transition-colors active-nav" data-target="dashboard-view">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                    <span class="font-medium">Dashboard</span>
+                </a>
+                <a href="#ai-integration" class="flex items-center space-x-3 text-gray-400 hover:text-white hover:bg-gray-700/50 p-3 rounded-lg transition-colors" data-target="ai-integration-view">
+                    <i data-lucide="cpu" class="w-5 h-5"></i>
+                    <span class="font-medium">AI Integration Center</span>
+                </a>
+                <a href="#roof-estimator" class="flex items-center space-x-3 text-gray-400 hover:text-white hover:bg-gray-700/50 p-3 rounded-lg transition-colors" data-target="roof-estimator-view">
+                    <i data-lucide="drone" class="w-5 h-5"></i>
+                    <span class="font-medium">AI Roof Estimator</span>
+                    <span id="estimatorBadge" class="ml-auto bg-green-600 text-white text-xs px-2 py-1 rounded-full hidden shimmer">NEW</span>
+                </a>
+                <a href="#proposals" class="flex items-center space-x-3 text-gray-400 hover:text-white hover:bg-gray-700/50 p-3 rounded-lg transition-colors" data-target="proposals-view">
+                    <i data-lucide="file-text" class="w-5 h-5"></i>
+                    <span class="font-medium">Proposals</span>
+                </a>
+                <a href="#leads" class="flex items-center space-x-3 text-gray-400 hover:text-white hover:bg-gray-700/50 p-3 rounded-lg transition-colors">
+                    <i data-lucide="users" class="w-5 h-5"></i>
+                    <span class="font-medium">Leads</span>
+                </a>
+                <a href="#reports" class="flex items-center space-x-3 text-gray-400 hover:text-white hover:bg-gray-700/50 p-3 rounded-lg transition-colors">
+                    <i data-lucide="bar-chart-2" class="w-5 h-5"></i>
+                    <span class="font-medium">Reports</span>
+                </a>
+                 <a href="#settings" class="flex items-center space-x-3 text-gray-400 hover:text-white hover:bg-gray-700/50 p-3 rounded-lg transition-colors">
+                    <i data-lucide="settings" class="w-5 h-5"></i>
+                    <span class="font-medium">Settings</span>
+                </a>
+            </nav>
+        </div>
+
+        <div class="border-t border-gray-700 pt-6">
+            <div class="flex items-center space-x-3">
+                <img src="https://api.typedream.com/v0/document/public/5f6X921pLqK9h-lD-yR6Nn9F9cR2L227/media/6x0l8j" alt="User Avatar" class="w-10 h-10 rounded-full">
+                <div>
+                    <p class="text-white font-medium">John Doe</p>
+                    <p class="text-gray-400 text-sm">Admin</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content flex-1 p-8 overflow-auto">
+        <!-- Dashboard View -->
+        <section id="dashboard-view" class="view">
+            <h1 class="text-3xl font-bold mb-6 text-white">DFW Executive Summary</h1>
+
+            <!-- KPI Scorecard -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="kpi-circle border-blue-500 shadow-blue-500/30 shimmer">
+                    <span class="value" id="kpi-cpl">$8.47</span>
+                    <span class="label">Cost Per Lead</span>
+                    <span class="trend text-green-500"><i data-lucide="trending-up" class="w-4 h-4 inline"></i></span>
+                </div>
+                <div class="kpi-circle border-green-500 shadow-green-500/30 shimmer">
+                    <span class="value" id="kpi-speed">34s</span>
+                    <span class="label">Speed to Lead</span>
+                    <span class="trend text-green-500"><i data-lucide="trending-up" class="w-4 h-4 inline"></i></span>
+                </div>
+                <div class="kpi-circle border-purple-500 shadow-purple-500/30 shimmer">
+                    <span class="value" id="kpi-conversion">34%</span>
+                    <span class="label">Conversion Rate</span>
+                    <span class="trend text-green-500"><i data-lucide="trending-up" class="w-4 h-4 inline"></i></span>
+                </div>
+                <div class="kpi-circle border-orange-500 shadow-orange-500/30 shimmer">
+                    <span class="value" id="kpi-closing">7.2</span>
+                    <span class="label">Avg Closing Days</span>
+                    <span class="trend text-orange-500"><i data-lucide="trending-down" class="w-4 h-4 inline"></i></span>
+                </div>
+            </div>
+
+            <!-- DFW Storm Intelligence & Recent Activity -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                <!-- Storm Intelligence Card -->
+                <div class="card p-6 rounded-xl flex flex-col justify-between">
+                    <h2 class="text-xl font-semibold mb-4 card-header">DFW Storm Intelligence</h2>
+                    <div id="storm-alert" class="flex items-center p-4 bg-red-800/30 rounded-lg border border-red-700 hidden">
+                        <i data-lucide="cloud-lightning" class="w-8 h-8 text-red-500 mr-4"></i>
+                        <div>
+                            <p class="font-bold text-red-400 text-lg">⚡ ACTIVE: HAIL EVENT IN PROGRESS!</p>
+                            <p class="text-sm text-gray-300">2.5" hail detected: Plano, Frisco (Last 12 hours)</p>
+                            <p class="text-xs text-gray-400">1,247 properties in impact zone. 14hr advantage.</p>
+                        </div>
+                        <button onclick="activateStormResponse()" class="ml-auto bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-sm font-semibold transition-colors flex items-center">
+                            <i data-lucide="zap" class="w-4 h-4 mr-2"></i> Launch Response
+                        </button>
+                    </div>
+                     <div id="no-storm-alert" class="flex items-center p-4 bg-green-800/30 rounded-lg border border-green-700">
+                        <i data-lucide="cloud-sun" class="w-8 h-8 text-green-400 mr-4"></i>
+                        <div>
+                            <p class="font-bold text-green-400 text-lg">No Active Storm Events</p>
+                            <p class="text-sm text-gray-300">Monitoring DFW for new weather patterns.</p>
+                        </div>
+                        <span class="ml-auto text-green-500 status-live">ONLINE</span>
+                    </div>
+
+                    <div class="mt-6">
+                        <h3 class="font-semibold text-gray-300 mb-2">AI Integration Performance</h3>
+                        <div class="space-y-2">
+                           <div class="flex justify-between items-center bg-gray-700/30 p-2 rounded-md">
+                                <span class="flex items-center text-sm"><i data-lucide="phone" class="w-4 h-4 mr-2 text-blue-400"></i> Retell AI Voice Agent</span>
+                                <span id="perf-retell" class="text-blue-400 shimmer">ACTIVE</span>
+                            </div>
+                            <div class="flex justify-between items-center bg-gray-700/30 p-2 rounded-md">
+                                <span class="flex items-center text-sm"><i data-lucide="cloud-lightning" class="w-4 h-4 mr-2 text-red-400"></i> HailTrace StormAI</span>
+                                <span id="perf-hailtrace" class="text-gray-500">IDLE</span>
+                            </div>
+                            <div class="flex justify-between items-center bg-gray-700/30 p-2 rounded-md">
+                                <span class="flex items-center text-sm"><i data-lucide="cpu" class="w-4 h-4 mr-2 text-purple-400"></i> OpenAI Gen-AI Scoring</span>
+                                <span id="perf-openai" class="text-purple-400 shimmer">ACTIVE</span>
+                            </div>
+                            <div class="flex justify-between items-center bg-gray-700/30 p-2 rounded-md">
+                                <span class="flex items-center text-sm"><i data-lucide="drone" class="w-4 h-4 mr-2 text-green-400"></i> AI Roof Estimator</span>
+                                <span id="perf-estimator" class="text-green-400 shimmer">READY</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity Feed -->
+                <div class="card p-6 rounded-xl flex flex-col">
+                    <h2 class="text-xl font-semibold mb-4 card-header">Recent Activity Feed</h2>
+                    <div id="activityFeed" class="flex-1 overflow-y-auto space-y-3 custom-scrollbar" style="max-height: 400px;">
+                        <!-- Activities will be dynamically inserted here -->
+                         <div class="text-sm p-3 border-l-2 border-blue-500 bg-blue-900/30 rounded slide-in-right">
+                            <div class="text-gray-400 text-xs">Recently</div>
+                            <div class="font-medium text-gray-200">System Initialized - All APIs Connected</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lead Flow Pipeline -->
+            <div class="card p-6 rounded-xl mb-8">
+                <h2 class="text-xl font-semibold mb-4 card-header">AI Lead Pipeline</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4" id="ai-lead-pipeline">
+                    <div class="bg-blue-900/30 border-l-4 border-blue-500 p-4 rounded-lg">
+                        <div class="font-bold text-blue-400 text-lg">Prospect Score High</div>
+                        <div class="text-gray-300"><span id="pipeline-high">0</span> leads</div>
+                    </div>
+                    <div class="bg-yellow-900/30 border-l-4 border-yellow-500 p-4 rounded-lg">
+                        <div class="font-bold text-yellow-400 text-lg">AI Qualified</div>
+                        <div class="text-gray-300"><span id="pipeline-qualified">0</span> leads</div>
+                    </div>
+                    <div class="bg-green-900/30 border-l-4 border-green-500 p-4 rounded-lg">
+                        <div class="font-bold text-green-400 text-lg">Appointment Booked</div>
+                        <div class="text-gray-300"><span id="pipeline-booked">0</span> leads</div>
+                    </div>
+                    <div class="bg-purple-900/30 border-l-4 border-purple-500 p-4 rounded-lg">
+                        <div class="font-bold text-purple-400 text-lg">Proposal Generated</div>
+                        <div class="text-gray-300"><span id="pipeline-proposal">0</span> leads</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- AI Integration Control Center View -->
+        <section id="ai-integration-view" class="view hidden">
+            <h1 class="text-3xl font-bold mb-6 text-white">AI Integration Control Center</h1>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- AI Integration Buttons -->
+                <div class="card p-6 rounded-xl">
+                    <h2 class="text-xl font-semibold mb-4 card-header">Activate AI Systems</h2>
+                    <div class="space-y-4">
+                        <button onclick="retellVoiceAgent()" class="retell-ai w-full text-white p-4 rounded-lg transition-all transform hover:scale-105 flex items-center api-integration">
+                            <i data-lucide="phone" class="mr-3 text-xl text-blue-500"></i>
+                            <div>
+                                <div class="font-bold">Retell AI Voice Agent</div>
+                                <div class="text-sm opacity-90">24/7 inbound/outbound calls</div>
+                            </div>
+                        </button>
+
+                        <button onclick="hailTraceStormAI()" class="hailtrace-ai w-full text-white p-4 rounded-lg transition-all transform hover:scale-105 flex items-center api-integration">
+                            <i data-lucide="cloud-lightning" class="mr-3 text-xl text-red-500"></i>
+                            <div>
+                                <div class="font-bold">HailTrace StormAI</div>
+                                <div class="text-sm opacity-90">Real-time weather intelligence</div>
+                            </div>
+                        </button>
+
+                        <button onclick="openAIGenerative()" class="openai-gen w-full text-white p-4 rounded-lg transition-all transform hover:scale-105 flex items-center api-integration">
+                            <i data-lucide="cpu" class="mr-3 text-xl text-purple-500"></i>
+                            <div>
+                                <div class="font-bold">OpenAI Gen-AI Scoring</div>
+                                <div class="text-sm opacity-90">Intelligent lead qualification</div>
+                            </div>
+                        </button>
+
+                        <button onclick="visualAIEngine()" class="visual-ai text-white p-4 rounded-lg transition-all transform hover:scale-105 flex items-center api-integration">
+                            <i data-lucide="drone" class="mr-3 text-xl text-green-500"></i>
+                            <div>
+                                <div class="font-bold">AI Roof Estimator</div>
+                                <div class="text-sm opacity-90">Photogrammetry + Insurance</div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- API Integration Status -->
+                <div class="card p-6 rounded-xl">
+                    <h2 class="text-xl font-semibold mb-4 card-header">API Integration Status</h2>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between p-3 bg-gray-800 rounded-lg">
+                            <div class="flex items-center">
+                                <i data-lucide="check-circle" class="w-5 h-5 text-green-500 mr-3"></i>
+                                <span>Retell AI Voice API</span>
+                            </div>
+                            <span class="text-green-500 text-sm">Connected</span>
+                        </div>
+
+                        <div class="flex items-center justify-between p-3 bg-gray-800 rounded-lg">
+                            <div class="flex items-center">
+                                <i data-lucide="check-circle" class="w-5 h-5 text-green-500 mr-3"></i>
+                                <span>HailTrace Weather API</span>
+                            </div>
+                            <span class="text-green-500 text-sm">Connected</span>
+                        </div>
+
+                        <div class="flex items-center justify-between p-3 bg-gray-800 rounded-lg">
+                            <div class="flex items-center">
+                                <i data-lucide="check-circle" class="w-5 h-5 text-green-500 mr-3"></i>
+                                <span>OpenAI Gen-AI API</span>
+                            </div>
+                            <span class="text-green-500 text-sm">Connected</span>
+                        </div>
+
+                        <div class="flex items-center justify-between p-3 bg-gray-800 rounded-lg">
+                            <div class="flex items-center">
+                                <i data-lucide="check-circle" class="w-5 h-5 text-green-500 mr-3"></i>
+                                <span>Visual AI Estimator</span>
+                            </div>
+                            <span class="text-green-500 text-sm">Connected</span>
+                        </div>
+
+                        <div class="flex items-center justify-between p-3 bg-gray-800 rounded-lg">
+                            <div class="flex items-center">
+                                <i data-lucide="check-circle" class="w-5 h-5 text-green-500 mr-3"></i>
+                                <span>Twilio SMS/Email</span>
+                            </div>
+                            <span class="text-green-500 text-sm">Connected</span>
+                        </div>
+
+                        <div class="flex items-center justify-between p-3 bg-gray-800 rounded-lg">
+                            <div class="flex items-center">
+                                <i data-lucide="check-circle" class="w-5 h-5 text-green-500 mr-3"></i>
+                                <span>AccuLynx CRM</span>
+                            </div>
+                            <span class="text-green-500 text-sm">Connected</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lead Source Detection -->
+            <div class="card p-6 rounded-xl mt-6">
+                <h2 class="text-xl font-semibold mb-4 card-header">Lead Source Detection & Attribution</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="text-center p-4 bg-blue-900/30 rounded-lg border border-blue-700">
+                        <div class="text-2xl font-bold text-blue-400" id="source-retell">0</div>
+                        <div class="text-sm text-gray-300">Retell AI Voice</div>
+                        <div class="text-xs text-gray-400">Inbound/Outbound calls</div>
+                    </div>
+                    <div class="text-center p-4 bg-red-900/30 rounded-lg border border-red-700">
+                        <div class="text-2xl font-bold text-red-400" id="source-storm">0</div>
+                        <div class="text-sm text-gray-300">StormAI Weather</div>
+                        <div class="text-xs text-gray-400">Weather-triggered leads</div>
+                    </div>
+                    <div class="text-center p-4 bg-purple-900/30 rounded-lg border border-purple-700">
+                        <div class="text-2xl font-bold text-purple-400" id="source-organic">0</div>
+                        <div class="text-sm text-gray-300">Organic/Direct</div>
+                        <div class="text-xs text-gray-400">Website & referrals</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- AI Roof Estimator MVP View -->
+        <section id="roof-estimator-view" class="view hidden">
+            <h1 class="text-3xl font-bold mb-6 text-white">AI Roof Estimate Pre-Approval Generator</h1>
+
+            <!-- Hero Landing View -->
+            <div id="landingView" class="enterprise-card rounded-xl p-8 mb-6">
+                <div class="text-center mb-8">
+                    <h3 class="text-3xl font-bold text-white mb-4">Fast, Accurate Roof Measurements & Insurance Estimates</h3>
+                    <p class="text-lg text-gray-300 max-w-2xl mx-auto">Stop paying EagleView fees upfront. Get AI-powered measurements and insurance-ready estimates in minutes.</p>
+                </div>
+
+                <div class="grid lg:grid-cols-2 gap-8 max-w-6xl mx-auto">
+                    <!-- Drag & Drop Upload Zone -->
+                    <div class="bg-gray-800 rounded-xl p-6 shadow-lg border border-gray-700">
+                        <h4 class="text-xl font-semibold mb-4 flex items-center text-white">
+                            <i data-lucide="upload-cloud" class="mr-2 text-blue-500"></i>
+                            Upload Roof Photos or Drone Footage
+                        </h4>
+                        
+                        <div id="dropZone" class="drop-zone rounded-lg p-8 text-center hover:border-blue-500 transition-all cursor-pointer" onclick="document.getElementById('fileInput').click()">
+                            <div class="typing-indicator mx-auto mb-4"></div>
+                            <div class="text-gray-300 mb-2">Drag & drop images here</div>
+                            <div class="text-sm text-gray-500 mb-4">or click to browse files</div>
+                            <div class="text-xs text-blue-400">Supports: JPG, PNG, WebP • Max 10MB per file</div>
+                        </div>
+                        
+                        <input type="file" id="fileInput" multiple accept="image/*" class="hidden" onchange="handleFileUpload(event)">
+                        
+                        <div id="uploadedFiles" class="mt-4 space-y-2"></div>
+                    </div>
+
+                    <!-- Address & Processing -->
+                    <div class="bg-gray-800 rounded-xl p-6 shadow-lg border border-gray-700">
+                        <h4 class="text-xl font-semibold mb-4 flex items-center text-white">
+                            <i data-lucide="map-pin" class="mr-2 text-green-500"></i>
+                            Property Location
+                        </h4>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Property Address</label>
+                                <div class="relative">
+                                    <input type="text" id="propertyAddress" placeholder="1425 Oak Street, Plano, TX 75023" 
+                                           class="w-full px-4 py-3 border border-gray-600 rounded-lg bg-gray-700 text-white placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                    <i data-lucide="search" class="absolute right-3 top-3 w-5 h-5 text-gray-400"></i>
+                                </div>
+                            </div>
+                            
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-300 mb-2">ZIP Code</label>
+                                    <input type="text" id="zipCode" value="75023" class="w-full px-4 py-3 border border-gray-600 rounded-lg bg-gray-700 text-white">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-300 mb-2">Roof Type</label>
+                                    <select id="roofType" class="w-full px-4 py-3 border border-gray-600 rounded-lg bg-gray-700 text-white">
+                                        <option>Asphalt Shingle</option>
+                                        <option>Metal</option>
+                                        <option>Tile</option>
+                                        <option>Flat/TPO</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <button onclick="generateEstimate()" id="generateBtn" 
+                                    class="w-full bg-gradient-to-r from-blue-600 to-blue-700 text-white py-4 px-6 rounded-lg font-bold hover:from-blue-700 hover:to-blue-800 transition-all transform hover:scale-105">
+                                <i data-lucide="zap" class="inline mr-2"></i>
+                                Generate AI Estimate
+                            </button>
+                            
+                            <!-- Trust Badges -->
+                            <div class="flex justify-center space-x-4 mt-4 text-sm text-gray-400">
+                                <div class="flex items-center">
+                                    <i data-lucide="shield" class="w-4 h-4 text-green-400 mr-1"></i>
+                                    ±3% Accuracy
+                                </div>
+                                <div class="flex items-center">
+                                    <i data-lucide="cpu" class="w-4 h-4 text-blue-400 mr-1"></i>
+                                    AI Photogrammetry
+                                </div>
+                                <div class="flex items-center">
+                                    <i data-lucide="clock" class="w-4 h-4 text-purple-400 mr-1"></i>
+                                    2-3 Minutes
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Processing Screen -->
+            <div id="processingView" class="hidden enterprise-card rounded-xl p-8 mb-6">
+                <div class="text-center">
+                    <div class="typing-indicator mx-auto mb-4"></div>
+                    <h3 class="text-2xl font-bold text-white mb-4">AI Analyzing Your Roof</h3>
+                    <p class="text-gray-300 mb-8">Our advanced photogrammetry engine is processing your images...</p>
+                    
+                    <!-- Progress Steps -->
+                    <div class="max-w-2xl mx-auto">
+                        <div class="space-y-4">
+                            <div id="step1" class="progress-step active flex items-center p-4 bg-gray-800 rounded-lg border border-gray-700">
+                                <div class="w-8 h-8 bg-blue-500 text-white rounded-full flex items-center justify-center mr-4">
+                                    <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="font-semibold text-white">Uploading Images</div>
+                                    <div class="text-sm text-gray-400">Processing high-resolution photos</div>
+                                </div>
+                                <div class="text-blue-400">
+                                    <i data-lucide="check-circle" class="w-6 h-6"></i>
+                                </div>
+                            </div>
+                            
+                            <div id="step2" class="progress-step flex items-center p-4 bg-gray-800 rounded-lg border border-gray-700 opacity-50">
+                                <div class="w-8 h-8 bg-yellow-500 text-white rounded-full flex items-center justify-center mr-4">
+                                    <i data-lucide="scan" class="w-4 h-4"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="font-semibold text-white">Detecting Roof Planes</div>
+                                    <div class="text-sm text-gray-400">Analyzing ridge lines and slopes</div>
+                                </div>
+                                <div class="text-gray-400">
+                                    <i data-lucide="clock" class="w-6 h-6"></i>
+                                </div>
+                            </div>
+                            
+                            <div id="step3" class="progress-step flex items-center p-4 bg-gray-800 rounded-lg border border-gray-700 opacity-50">
+                                <div class="w-8 h-8 bg-purple-500 text-white rounded-full flex items-center justify-center mr-4">
+                                    <i data-lucide="calculator" class="w-4 h-4"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="font-semibold text-white">Calculating Dimensions</div>
+                                    <div class="text-sm text-gray-400">Computing squares and materials</div>
+                                </div>
+                                <div class="text-gray-400">
+                                    <i data-lucide="clock" class="w-6 h-6"></i>
+                                </div>
+                            </div>
+                            
+                            <div id="step4" class="progress-step flex items-center p-4 bg-gray-800 rounded-lg border border-gray-700 opacity-50">
+                                <div class="w-8 h-8 bg-green-500 text-white rounded-full flex items-center justify-center mr-4">
+                                    <i data-lucide="file-text" class="w-4 h-4"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="font-semibold text-white">Generating Insurance Report</div>
+                                    <div class="text-sm text-gray-400">Creating compliance documentation</div>
+                                </div>
+                                <div class="text-gray-400">
+                                    <i data-lucide="clock" class="w-6 h-6"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results View -->
+            <div id="resultsView" class="hidden">
+                <div class="grid lg:grid-cols-2 gap-8">
+                    <!-- Left Pane: 3D Roof Preview -->
+                    <div class="enterprise-card rounded-xl p-6">
+                        <h4 class="text-xl font-semibold mb-4 flex items-center text-white">
+                            <i data-lucide="box" class="mr-2 text-blue-500"></i>
+                            3D Roof Analysis
+                        </h4>
+                        
+                        <div class="bg-gray-800 rounded-lg h-80 flex items-center justify-center relative overflow-hidden border border-gray-700">
+                            <!-- Mock 3D Roof Visualization -->
+                            <svg width="400" height="240" class="opacity-90">
+                                <defs>
+                                    <linearGradient id="roof3D" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" style="stop-color:#2D3748;stop-opacity:1" />
+                                        <stop offset="100%" style="stop-color:#4A5568;stop-opacity:1" />
+                                    </linearGradient>
+                                </defs>
+                                <!-- Roof planes -->
+                                <polygon points="50,120 150,40 200,60 100,140" fill="url(#roof3D)" stroke="#1A202C" stroke-width="2"/>
+                                <polygon points="200,60 250,40 350,120 250,140" fill="url(#roof3D)" stroke="#1A202C" stroke-width="2"/>
+                                <polygon points="100,140 200,60 250,140 150,200" fill="url(#roof3D)" stroke="#1A202C" stroke-width="2"/>
+                                <!-- Ridge lines -->
+                                <line x1="150" y1="40" x2="250" y2="40" stroke="#E53E3E" stroke-width="3"/>
+                                <line x1="200" y1="60" x2="200" y2="140" stroke="#E53E3E" stroke-width="2"/>
+                                <!-- Measurements -->
+                                <text x="125" y="30" text-anchor="middle" font-size="12" fill="#E0E0E0">24 ft</text>
+                                <text x="270" y="80" text-anchor="middle" font-size="12" fill="#E0E0E0">18 ft</text>
+                            </svg>
+                            
+                            <!-- Analysis overlays -->
+                            <div class="absolute top-2 left-2 bg-black bg-opacity-70 text-white p-3 rounded text-xs">
+                                <div class="font-bold">AI Analysis Complete</div>
+                                <div>Confidence: 97.3%</div>
+                                <div>Roof Planes: 3</div>
+                            </div>
+                            
+                            <div class="absolute bottom-2 right-2 bg-black bg-opacity-70 text-white p-3 rounded text-xs">
+                                <div>3D Model Generated</div>
+                                <div>Ready for Estimate</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Quick Stats -->
+                        <div class="grid grid-cols-2 gap-4 mt-4">
+                            <div class="bg-blue-900/30 p-3 rounded-lg text-center border border-blue-700">
+                                <div class="text-lg font-bold text-blue-400">3,247</div>
+                                <div class="text-sm text-gray-300">Total Sq Ft</div>
+                            </div>
+                            <div class="bg-green-900/30 p-3 rounded-lg text-center border border-green-700">
+                                <div class="text-lg font-bold text-green-400">32.5</div>
+                                <div class="text-sm text-gray-300">Squares</div>
+                            </div>
+                            <div class="bg-purple-900/30 p-3 rounded-lg text-center border border-purple-700">
+                                <div class="text-lg font-bold text-purple-400">6/12</div>
+                                <div class="text-sm text-gray-300">Roof Pitch</div>
+                            </div>
+                            <div class="bg-orange-900/30 p-3 rounded-lg text-center border border-orange-700">
+                                <div class="text-lg font-bold text-orange-400">8</div>
+                                <div class="text-sm text-gray-300">Facets</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Pane: Estimate Summary -->
+                    <div class="enterprise-card rounded-xl p-6">
+                        <h4 class="text-xl font-semibold mb-4 flex items-center text-white">
+                            <i data-lucide="clipboard" class="mr-2 text-green-500"></i>
+                            Insurance-Ready Estimate
+                        </h4>
+                        
+                        <!-- Property Info -->
+                        <div class="bg-gray-800 p-4 rounded-lg mb-6 border border-gray-700">
+                            <div class="font-semibold text-white" id="resultAddress">1425 Oak Street, Plano, TX 75023</div>
+                            <div class="text-sm text-gray-400">Generated: <span id="generateTime"></span></div>
+                            <div class="text-sm text-blue-400">AI Report ID: AR-2024-DFW-0847</div>
+                        </div>
+                        
+                        <!-- Cost Breakdown -->
+                        <div class="space-y-3 mb-6">
+                            <div class="estimate-item p-3 rounded-lg">
+                                <div class="flex justify-between items-center">
+                                    <div>
+                                        <div class="font-semibold text-red-400">Tear-off & Disposal</div>
+                                        <div class="text-sm text-gray-400">Remove existing shingles</div>
+                                    </div>
+                                    <div class="text-red-400 font-bold">$2,925</div>
+                                </div>
+                            </div>
+                            
+                            <div class="estimate-item p-3 rounded-lg">
+                                <div class="flex justify-between items-center">
+                                    <div>
+                                        <div class="font-semibold text-blue-400">Materials</div>
+                                        <div class="text-sm text-gray-400">OC Duration shingles, underlayment</div>
+                                    </div>
+                                    <div class="text-blue-400 font-bold">$6,547</div>
+                                </div>
+                            </div>
+                            
+                            <div class="estimate-item p-3 rounded-lg">
+                                <div class="flex justify-between items-center">
+                                    <div>
+                                        <div class="font-semibold text-green-400">Labor & Installation</div>
+                                        <div class="text-sm text-gray-400">Professional installation</div>
+                                    </div>
+                                    <div class="text-green-400 font-bold">$4,325</div>
+                                </div>
+                            </div>
+                            
+                            <div class="estimate-item p-3 rounded-lg">
+                                <div class="flex justify-between items-center">
+                                    <div>
+                                        <div class="font-semibold text-purple-400">Permits & Inspections</div>
+                                        <div class="text-sm text-gray-400">City permits, final inspection</div>
+                                    </div>
+                                    <div class="text-purple-400 font-bold">$375</div>
+                                </div>
+                            </div>
+                            
+                            <div class="estimate-item p-3 rounded-lg">
+                                <div class="flex justify-between items-center">
+                                    <div>
+                                        <div class="font-semibold text-yellow-400">Flashing & Gutters</div>
+                                        <div class="text-sm text-gray-400">Drip edge, ridge vents</div>
+                                    </div>
+                                    <div class="text-yellow-400 font-bold">$1,128</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Total -->
+                        <div class="border-t-2 border-gray-600 pt-4 mb-6">
+                            <div class="flex justify-between items-center text-xl font-bold">
+                                <span class="text-white">Total Estimate:</span>
+                                <span class="text-green-400" id="totalEstimate">$15,300</span>
+                            </div>
+                            <div class="text-sm text-gray-400 text-right mt-1">$4.71 per sq ft (DFW Market Average)</div>
+                        </div>
+                        
+                        <!-- Action Buttons -->
+                        <div class="space-y-3">
+                            <button onclick="downloadEstimatePDF()" class="w-full bg-blue-600 text-white py-3 px-6 rounded-lg font-semibold hover:bg-blue-700 transition-all">
+                                <i data-lucide="download" class="inline mr-2"></i>
+                                Download PDF Estimate
+                            </button>
+                            
+                            <button onclick="sendToAdjuster()" class="w-full bg-green-600 text-white py-3 px-6 rounded-lg font-semibold hover:bg-green-700 transition-all">
+                                <i data-lucide="send" class="inline mr-2"></i>
+                                Send to Insurance Adjuster
+                            </button>
+                            
+                            <button onclick="addToAccuLynx()" class="w-full bg-purple-600 text-white py-3 px-6 rounded-lg font-semibold hover:bg-purple-700 transition-all">
+                                <i data-lucide="plus" class="inline mr-2"></i>
+                                Add Job to AccuLynx
+                            </button>
+                        </div>
+                        
+                        <!-- Insurance Ready Badge -->
+                        <div class="mt-4 bg-green-900/30 p-4 rounded-lg text-center border border-green-700 confidence-badge">
+                            <i data-lucide="shield-check" class="w-6 h-6 text-green-400 mx-auto mb-2"></i>
+                            <div class="text-green-400 font-semibold">Insurance-Compliant Report</div>
+                            <div class="text-sm text-green-300">Xactimate & Simsol Compatible</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lead Capture Modal -->
+            <div id="leadCaptureModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center">
+                <div class="bg-gray-800 rounded-xl p-8 max-w-md mx-4 border border-gray-700">
+                    <div class="text-center mb-6">
+                        <h3 class="text-2xl font-bold text-white mb-2">Want Unlimited AI Roof Reports?</h3>
+                        <p class="text-gray-300">Early access pricing: <span class="text-2xl font-bold text-green-400">$99/month</span></p>
+                        <p class="text-sm text-gray-400">Includes 20 roof scans • Cancel anytime</p>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <input type="text" id="companyName" placeholder="Company Name" class="w-full px-4 py-3 border border-gray-600 rounded-lg bg-gray-700 text-white placeholder-gray-400">
+                        </div>
+                        <div>
+                            <input type="email" id="email" placeholder="Business Email" class="w-full px-4 py-3 border border-gray-600 rounded-lg bg-gray-700 text-white placeholder-gray-400">
+                        </div>
+                        <div>
+                            <input type="tel" id="phone" placeholder="Phone Number" class="w-full px-4 py-3 border border-gray-600 rounded-lg bg-gray-700 text-white placeholder-gray-400">
+                        </div>
+                        
+                        <div class="space-y-3">
+                            <button onclick="scheduleDemo()" class="w-full bg-green-600 text-white py-3 px-6 rounded-lg font-semibold hover:bg-green-700 transition-all">
+                                Schedule Demo Call
+                            </button>
+                            <button onclick="startFreeTrial()" class="w-full border border-green-600 text-green-400 py-3 px-6 rounded-lg font-semibold hover:bg-green-900/20 transition-all">
+                                Start 14-Day Free Trial
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <button onclick="closeLeadModal()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-300">
+                        <i data-lucide="x" class="w-6 h-6"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Visual AI Quantum Estimator View -->
+        <section id="proposals-view" class="view hidden">
+            <h1 class="text-3xl font-bold mb-6 text-white">Visual AI Quantum Estimator</h1>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Property Analysis & Measurement -->
+                <div class="card p-6 rounded-xl">
+                    <h2 class="text-xl font-semibold card-header mb-4 flex items-center">
+                        <i data-lucide="house" class="w-5 h-5 mr-2 text-gray-400"></i>
+                        Property Analysis: <span id="current-property-name" class="ml-2 text-blue-400">1425 Oak Street, Plano, TX</span>
+                    </h2>
+                    <div class="relative bg-gray-800 rounded-lg p-4 mb-6 border border-gray-700">
+                        <div id="measurementAnalysis" class="absolute inset-0 flex items-center justify-center bg-gray-900/90 z-10 text-gray-400 rounded-lg">
+                            <div class="flex flex-col items-center">
+                                <div class="flex space-x-1 mb-3">
+                                    <span class="typing-indicator"></span>
+                                    <span class="typing-indicator"></span>
+                                    <span class="typing-indicator"></span>
+                                </div>
+                                <span>Roofr/IMGING analyzing roof...</span>
+                                <span class="text-xs mt-1 text-gray-500">Processing high-res imagery & AI models...</span>
+                            </div>
+                        </div>
+                        <img id="roof-image" src="https://via.placeholder.com/600x400?text=Roof+Image+Here" alt="Roof" class="w-full h-64 object-cover rounded-lg mb-4 opacity-50">
+                        <div id="roof-measurement-overlay" class="absolute inset-0 flex items-center justify-center text-white" style="display: none;">
+                            <svg width="100%" height="100%" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid meet">
+                                <!-- Dynamic elements will be drawn here -->
+                                <circle cx="150" cy="150" r="10" fill="gray" opacity="0.7"></circle>
+                                <text x="165" y="155" fill="white" font-size="16">Damage Area A (1.2m²)</text>
+                                <path d="M 100 200 L 200 100 L 300 200 Z" fill="rgba(255,0,0,0.3)" stroke="red" stroke-width="2"/>
+                                <text x="200" y="150" fill="white" font-size="18" text-anchor="middle">32.5 SQ</text>
+                                <text x="200" y="175" fill="white" font-size="14" text-anchor="middle">3,247 sq ft</text>
+                            </svg>
+                        </div>
+                        <div class="absolute top-4 left-4 bg-black/60 text-white p-2 rounded text-xs leading-tight">
+                            <div>Roof Pitch: <span id="prop-pitch">6/12</span></div>
+                            <div>Facets: <span id="prop-facets">8</span></div>
+                            <div>Confidence: <span id="prop-confidence">94%</span></div>
+                        </div>
+                        <div class="absolute bottom-4 right-4 text-right">
+                             <div class="font-bold text-sm text-green-400">AI Measurement Source</div>
+                             <div class="text-xs text-gray-400">Roofr + IMGING APIs</div>
+                        </div>
+                    </div>
+
+                    <div id="measurementResultsDisplay" class="space-y-3 bg-gray-800/50 p-4 rounded-lg hidden">
+                        <h3 class="text-lg font-semibold text-gray-200">Measurement Summary</h3>
+                        <div class="flex justify-between"><span>Total Squares:</span><span class="font-bold text-white" id="totalSquares">32.5</span></div>
+                        <div class="flex justify-between"><span>Total Area:</span><span class="font-bold text-white" id="totalArea">3,247 sq ft</span></div>
+                        <div class="flex justify-between"><span>Roof Pitch:</span><span class="font-bold text-white" id="roofPitch">6/12</span></div>
+                        <div class="flex justify-between"><span>Facets:</span><span class="font-bold text-white" id="roofFacets">8</span></div>
+                        <div class="flex justify-between"><span>Waste Factor:</span><span class="font-bold text-white">15%</span></div>
+                        <div class="flex justify-between text-green-400 font-bold"><span>AI Confidence:</span><span id="aiConfidence">94%</span></div>
+                    </div>
+                </div>
+
+                <!-- Instant Proposal Generation -->
+                <div class="card p-6 rounded-xl">
+                    <h2 class="text-xl font-semibold card-header mb-4 flex items-center">
+                        <i data-lucide="send" class="w-5 h-5 mr-2 text-purple-500"></i>
+                        Instant Proposal Generation
+                    </h2>
+                    <div class="bg-gray-800/50 rounded-lg p-6 mb-6 border border-blue-700 slide-in-right">
+                        <div class="text-center mb-4">
+                            <h3 class="text-2xl font-bold text-blue-400">Elite Roofing Solutions</h3>
+                            <p class="text-blue-200 text-sm italic">DFW Trusted Since 2010 • Your AI-Powered Advantage</p>
+                        </div>
+                        <hr class="border-gray-700 my-4">
+                        <div class="space-y-3 text-gray-200">
+                            <h4 class="font-semibold text-lg mb-2">Detailed Estimate</h4>
+                            <div class="flex justify-between"><span>Architectural Shingles (OC Duration):</span><span class="font-bold text-white">38 squares</span></div>
+                            <div class="flex justify-between"><span>Synthetic Underlayment:</span><span class="font-bold text-white">3,247 sq ft</span></div>
+                            <div class="flex justify-between"><span>Drip Edge (Aluminum):</span><span class="font-bold text-white">180 linear ft</span></div>
+                            <div class="flex justify-between"><span>Ridge Vent (Air Vent):</span><span class="font-bold text-white">40 linear ft</span></div>
+                            <div class="flex justify-between"><span>Starter Strip & Hip/Ridge:</span><span class="font-bold text-white">Complete set</span></div>
+                        </div>
+                        <hr class="border-gray-700 my-4">
+                        <div class="space-y-3 text-gray-200">
+                             <h4 class="font-semibold text-lg mb-2">Cost Breakdown (OpenAI Calculated)</h4>
+                            <div class="flex justify-between"><span>Materials:</span><span class="font-bold text-white">$6,547</span></div>
+                            <div class="flex justify-between"><span>Labor:</span><span class="font-bold text-white">$4,325</span></div>
+                            <div class="flex justify-between"><span>Disposal & Dump Fees:</span><span class="font-bold text-white">$850</span></div>
+                            <div class="flex justify-between"><span>Permits & Inspections:</span><span class="font-bold text-white">$375</span></div>
+                            <div class="flex justify-between"><span>Weather Protection:</span><span class="font-bold text-white" id="weather-prot-cost">$203</span></div>
+                            <div class="flex justify-between text-2xl font-bold text-blue-400 border-t border-gray-600 pt-3 mt-3"><span>Total Investment ESTIMATE:</span><span id="final-total-cost">$12,300</span></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-green-900/30 p-4 rounded-lg text-center mb-6 border border-green-700">
+                        <p class="font-bold text-green-400 text-lg">Expected +47% Higher Close Rate</p>
+                        <p class="text-sm text-gray-300">Instant proposals vs. 90+ minute traditional quotes. Powered by Visual AI + Gen-AI.</p>
+                    </div>
+
+                    <div class="space-y-4">
+                        <button onclick="generatePDFProposal()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg flex items-center justify-center transition-colors">
+                            <i data-lucide="file-text" class="w-5 h-5 mr-2"></i> Generate PDF Proposal (OpenAI)
+                        </button>
+                        <button onclick="sendFinalProposal()" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-lg flex items-center justify-center transition-colors">
+                            <i data-lucide="send" class="w-5 h-5 mr-2"></i> Send to Client (Twilio SMS/Email)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="fixed top-4 right-4 z-50 space-y-2"></div>
+
+    <script>
+        // Global State & Configuration
+        let activityCount = 0;
+        
+        // Pipeline lead counters
+        const pipelineCounts = {
+            'high': 0,
+            'qualified': 0,
+            'booked': 0,
+            'proposal': 0
+        };
+
+        // Lead source counters
+        const leadSources = {
+            'retell': 0,
+            'storm': 0,
+            'organic': 0
+        };
+
+        // Current view management
+        let currentView = 'dashboard-view';
+
+        // Roof Estimator State
+        let uploadedImages = [];
+        let estimateData = null;
+
+        // Initialize on DOM Load
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            setupNavigationView();
+            simulateInitialDashboardLoad();
+
+            // Auto-start initial processes
+            setTimeout(() => {
+                showToast('System Startup', 'Elite Roofing CRM initializing AI Lead Engine...', 'info');
+            }, 1000);
+            setTimeout(() => {
+                addActivity('System operational: All core APIs connected.', 'connected');
+                updatePerformancePanel('perf-retell', 'ACTIVE', 'blue');
+                updatePerformancePanel('perf-openai', 'ACTIVE', 'purple');
+                updatePerformancePanel('perf-estimator', 'READY', 'green');
+            }, 2000);
+            setTimeout(() => {
+                showToast('Welcome', 'Elite Roofing CRM ready. Activate AI integrations to start generating leads!', 'success');
+            }, 3000);
+        });
+
+        // --- Navigation Logic ---
+        function setupNavigationView() {
+            const navLinks = document.querySelectorAll('aside nav a');
+            const views = document.querySelectorAll('.view');
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const targetViewId = link.getAttribute('data-target');
+                    if (!targetViewId) return;
+
+                    // Hide all views
+                    views.forEach(view => view.classList.add('hidden'));
+                    // Show target view
+                    document.getElementById(targetViewId).classList.remove('hidden');
+
+                    // Update active nav link styling
+                    navLinks.forEach(nav => nav.classList.remove('active-nav', 'text-white', 'bg-gray-700/50'));
+                    navLinks.forEach(nav => nav.classList.add('text-gray-400'));
+                    link.classList.add('active-nav', 'text-white', 'bg-gray-700/50');
+                    currentView = targetViewId;
+
+                    // Special handling for roof estimator
+                    if (targetViewId === 'roof-estimator-view') {
+                        document.getElementById('estimatorBadge').classList.remove('hidden');
+                    }
+                });
+            });
+
+             // Set initial active state
+             const initialActiveLink = document.querySelector(`a[data-target="${currentView}"]`);
+             if(initialActiveLink) {
+                initialActiveLink.classList.remove('text-gray-400');
+                initialActiveLink.classList.add('active-nav', 'text-white', 'bg-gray-700/50');
+             }
+        }
+
+        // --- Dashboard Initialization ---
+        function simulateInitialDashboardLoad() {
+            animateNumber('kpi-cpl', 8.47, '$', 500);
+            animateNumber('kpi-speed', 34, 's', 500);
+            animateNumber('kpi-conversion', 34, '%', 500);
+            animateNumber('kpi-closing', 7.2, '', 500);
+
+            setTimeout(() => addActivity('Automated Retell AI check: All agents online.', 'retell'), 800);
+            setTimeout(() => addActivity('OpenAI Gen-AI Lead Scoring models updated.', 'openai'), 1500);
+            setTimeout(() => addActivity('AI Roof Estimator MVP initialized.', 'estimator'), 2200);
+
+            setInterval(updateKPIs, 10000);
+        }
+
+        function updateKPIs() {
+            animateNumber('kpi-cpl', (Math.random() * 5 + 7).toFixed(2), '$', 1500);
+            animateNumber('kpi-speed', Math.floor(Math.random() * 20) + 25, 's', 1500);
+            animateNumber('kpi-conversion', Math.floor(Math.random() * 10) + 30, '%', 1500);
+            animateNumber('kpi-closing', (Math.random() * 2 + 6).toFixed(1), '', 1500);
+        }
+
+        function animateNumber(elementId, newValue, suffix, duration) {
+            const element = document.getElementById(elementId);
+            if (!element) return;
+
+            const startValue = parseFloat(element.textContent.replace(/[^0-9.-]/g, '')) || 0;
+            const range = newValue - startValue;
+            let startTime = null;
+
+            function step(currentTime) {
+                if (!startTime) startTime = currentTime;
+                const progress = Math.min((currentTime - startTime) / duration, 1);
+                const currentValue = startValue + range * progress;
+
+                element.textContent = (suffix === '$' ? '$' : '') + (suffix === '%' ? Math.round(currentValue) : currentValue.toFixed(suffix === 's' || suffix === '' ? (suffix === 's' ? 0 : 1) : 0)) + suffix;
+
+                if (progress < 1) {
+                    requestAnimationFrame(step);
+                }
+            }
+            requestAnimationFrame(step);
+        }
+
+        // --- AI Integration Functions ---
+        function retellVoiceAgent() {
+            showToast('Retell AI Voice Agent', 'Initializing inbound/outbound voice capabilities...', 'info');
+            
+            setTimeout(() => {
+                addActivity('🤖 Retell AI Voice Agent activated');
+                addActivity('📞 Inbound calls: 24/7 FAQ handling');
+                addActivity('📱 Outbound campaigns: Storm-triggered outreach');
+                addActivity('⚡ Speed to lead: 34 seconds average');
+                
+                updatePerformancePanel('perf-retell', 'ACTIVE', 'blue');
+                generateAILeads(5, 'retell');
+                
+            }, 1500);
+        }
+
+        function hailTraceStormAI() {
+            showToast('HailTrace StormAI', 'Activating weather intelligence system...', 'info');
+            
+            setTimeout(() => {
+                addActivity('🌀 HailTrace StormAI activated');
+                addActivity('🌪️ Real-time hail tracking: DFW region');
+                addActivity('📍 Storm radius targeting: 15-mile zones');
+                addActivity('🚨 Automated alerts: 2.5" + hail events');
+                
+                updatePerformancePanel('perf-hailtrace', 'ACTIVE', 'red');
+                activateStormResponse();
+                generateAILeads(3, 'storm');
+                
+            }, 2000);
+        }
+
+        function openAIGenerative() {
+            showToast('OpenAI Gen-AI', 'Initializing intelligent lead scoring...', 'info');
+            
+            setTimeout(() => {
+                addActivity('🧠 OpenAI Gen-AI Scoring activated');
+                addActivity('🎯 Lead qualification: 94% accuracy');
+                addActivity('📊 Personality analysis: Buyer intent scoring');
+                addActivity('✍️ Automated follow-up: Personalized messaging');
+                
+                updatePerformancePanel('perf-openai', 'ACTIVE', 'purple');
+                generateAILeads(7, 'organic');
+                
+            }, 1800);
+        }
+
+        function visualAIEngine() {
+            // Show the roof estimator module
+            document.getElementById('roof-estimator-view').classList.remove('hidden');
+            document.getElementById('estimatorBadge').classList.remove('hidden');
+            document.getElementById('roof-estimator-view').scrollIntoView({behavior: 'smooth'});
+            
+            showToast('AI Roof Estimator', 'Visual AI measurement system activated', 'info');
+            
+            setTimeout(() => {
+                addActivity('🏗️ Roof Estimate Generator activated');
+                addActivity('📸 Photogrammetry engine ready');
+                addActivity('💰 Insurance estimates: Auto-generated');
+                addActivity('📋 Xactimate compatible reports');
+                updatePerformancePanel('perf-estimator', 'ACTIVE', 'green');
+            }, 2000);
+        }
+
+        // --- Lead Generation ---
+        function generateAILeads(count, source) {
+            for(let i = 0; i < count; i++) {
+                setTimeout(() => {
+                    const firstNames = ['John', 'Jane', 'Mike', 'Sarah', 'David', 'Lisa', 'Robert', 'Emily', 'Chris', 'Amanda'];
+                    const lastNames = ['Smith', 'Johnson', 'Williams', 'Brown', 'Jones', 'Garcia', 'Miller', 'Davis', 'Rodriguez', 'Martinez'];
+                    const cities = ['Plano', 'Frisco', 'Allen', 'McKinney', 'Richardson', 'Garland', 'Mesquite', 'Carrollton', 'Lewisville', 'Coppell'];
+                    const streets = ['Oak', 'Maple', 'Cedar', 'Pine', 'Elm', 'Birch', 'Walnut', 'Cherry', 'Aspen', 'Willow'];
+                    
+                    const name = `${firstNames[Math.floor(Math.random() * firstNames.length)]} ${lastNames[Math.floor(Math.random() * lastNames.length)]}`;
+                    const city = cities[Math.floor(Math.random() * cities.length)];
+                    const street = streets[Math.floor(Math.random() * streets.length)];
+                    const address = `${Math.floor(Math.random() * 9999) + 1} ${street} St, ${city}, TX ${Math.floor(Math.random() * 99999)}`;
+                    
+                    addAILead({
+                        name: name,
+                        address: address,
+                        source: source,
+                        score: Math.floor(Math.random() * 30) + 70,
+                        phone: `(${Math.floor(Math.random() * 900) + 100}) ${Math.floor(Math.random() * 900) + 100}-${Math.floor(Math.random() * 9000) + 1000}`,
+                        email: `${name.toLowerCase().replace(' ', '.')}@email.com`,
+                        painPoints: ['Aging roof', 'Hail damage', 'Insurance claim', 'Storm damage'][Math.floor(Math.random() * 4)],
+                        estimatedValue: Math.floor(Math.random() * 10000) + 8000
+                    });
+                    
+                    // Update lead source counter
+                    leadSources[source]++;
+                    document.getElementById(`source-${source}`).textContent = leadSources[source];
+                    
+                    // Update pipeline
+                    updatePipeline('high', 1);
+                    
+                }, i * 500);
+            }
+        }
+
+        function addAILead(lead) {
+            addActivity(`New ${lead.source.toUpperCase()} lead: ${lead.name} (${lead.address})`, 'new-lead');
+            
+            // Update visual indicators
+            const kpiElements = {
+                'retell': document.getElementById('kpi-speed'),
+                'storm': document.getElementById('kpi-cpl'),
+                'organic': document.getElementById('kpi-conversion')
+            };
+            
+            if(kpiElements[lead.source]) {
+                // Flash the KPI element
+                kpiElements[lead.source].parentElement.style.transform = 'scale(1.1)';
+                setTimeout(() => {
+                    kpiElements[lead.source].parentElement.style.transform = 'scale(1)';
+                }, 200);
+            }
+        }
+
+        // --- Roof Estimator Functions ---
+        function setupRoofEstimator() {
+            const dropZone = document.getElementById('dropZone');
+            if (dropZone) {
+                dropZone.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    dropZone.classList.add('drag-over');
+                });
+                
+                dropZone.addEventListener('dragleave', (e) => {
+                    e.preventDefault();
+                    dropZone.classList.remove('drag-over');
+                });
+                
+                dropZone.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    dropZone.classList.remove('drag-over');
+                    
+                    const files = e.dataTransfer.files;
+                    const event = { target: { files } };
+                    handleFileUpload(event);
+                });
+            }
+        }
+
+        function handleFileUpload(event) {
+            const files = Array.from(event.target.files);
+            
+            files.forEach(file => {
+                if (file.type.startsWith('image/')) {
+                    uploadedImages.push({
+                        file: file,
+                        name: file.name,
+                        size: file.size,
+                        url: URL.createObjectURL(file)
+                    });
+                    
+                    // Add to uploaded files display
+                    const uploadDiv = document.getElementById('uploadedFiles');
+                    const fileDiv = document.createElement('div');
+                    fileDiv.className = 'flex items-center p-2 bg-green-900/30 rounded border border-green-700';
+                    fileDiv.innerHTML = `
+                        <i data-lucide="image" class="w-4 h-4 text-green-400 mr-2"></i>
+                        <div class="flex-1">
+                            <div class="text-sm font-medium text-white">${file.name}</div>
+                            <div class="text-xs text-gray-400">${(file.size / 1024 / 1024).toFixed(2)} MB</div>
+                        </div>
+                        <button onclick="removeFile('${file.name}')" class="text-red-400 hover:text-red-300">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    `;
+                    uploadDiv.appendChild(fileDiv);
+                }
+            });
+            
+            lucide.createIcons();
+            
+            if (uploadedImages.length > 0) {
+                showToast('Images Uploaded', `${uploadedImages.length} images ready for analysis`, 'success');
+            }
+        }
+
+        function removeFile(fileName) {
+            uploadedImages = uploadedImages.filter(img => img.name !== fileName);
+            location.reload();
+        }
+
+        function generateEstimate() {
+            const address = document.getElementById('propertyAddress').value;
+            const zipCode = document.getElementById('zipCode').value;
+            const roofType = document.getElementById('roofType').value;
+            
+            if (!address) {
+                showToast('Missing Address', 'Please enter a property address', 'error');
+                return;
+            }
+            
+            // Hide landing view, show processing
+            document.getElementById('landingView').classList.add('hidden');
+            document.getElementById('processingView').classList.remove('hidden');
+            
+            // Simulate processing steps
+            setTimeout(() => activateProcessingStep(2), 1500);
+            setTimeout(() => activateProcessingStep(3), 3500);
+            setTimeout(() => activateProcessingStep(4), 5500);
+            setTimeout(() => showResults(), 7500);
+        }
+
+        function activateProcessingStep(step) {
+            for (let i = 1; i <= 4; i++) {
+                const stepEl = document.getElementById(`step${i}`);
+                if (i < step) {
+                    stepEl.classList.remove('opacity-50');
+                    stepEl.classList.add('completed');
+                    stepEl.querySelector('div:last-child').innerHTML = '<i data-lucide="check-circle" class="w-6 h-6 text-green-400"></i>';
+                } else if (i === step) {
+                    stepEl.classList.remove('opacity-50');
+                    stepEl.classList.add('active');
+                    stepEl.querySelector('div:last-child').innerHTML = '<div class="typing-indicator"></div>';
+                }
+            }
+            
+            lucide.createIcons();
+            
+            const messages = {
+                2: "Detecting roof planes and analyzing structure...",
+                3: "Calculating measurements and material quantities...",
+                4: "Generating insurance-compliant documentation..."
+            };
+            
+            if (messages[step]) {
+                showToast('AI Processing', messages[step], 'info');
+            }
+        }
+
+        function showResults() {
+            document.getElementById('processingView').classList.add('hidden');
+            document.getElementById('resultsView').classList.remove('hidden');
+            
+            document.getElementById('generateTime').textContent = new Date().toLocaleString();
+            
+            estimateData = generateMockEstimate();
+            
+            showToast('Estimate Ready!', 'AI analysis complete - Insurance report generated', 'success');
+            addActivity('✅ Roof estimate generated via AI Roof Estimator', 'estimator');
+            updatePipeline('proposal', 1);
+            
+            // Show lead capture modal after 10 seconds
+            setTimeout(() => {
+                document.getElementById('leadCaptureModal').classList.remove('hidden');
+            }, 10000);
+        }
+
+        function generateMockEstimate() {
+            return {
+                address: document.getElementById('propertyAddress').value,
+                sqft: 3247,
+                squares: 32.5,
+                pitch: '6/12',
+                facets: 8,
+                total: 15300,
+                materials: 6547,
+                labor: 4325,
+                tearoff: 2925,
+                permits: 375,
+                flashing: 1128,
+                costPerSqft: 4.71
+            };
+        }
+
+        // Action Functions
+        function downloadEstimatePDF() {
+            showToast('PDF Generation', 'Creating insurance-compliant estimate PDF...', 'info');
+            
+            setTimeout(() => {
+                addActivity('📄 PDF estimate downloaded');
+                addActivity('📧 Insurance documentation ready');
+                showToast('Download Complete', 'Estimate.pdf saved to downloads', 'success');
+            }, 2000);
+        }
+
+        function sendToAdjuster() {
+            showToast('Sending to Adjuster', 'Email with estimate sent to insurance adjuster...', 'info');
+            
+            setTimeout(() => {
+                addActivity('📧 Estimate sent to adjuster');
+                addActivity('📋 Insurance claim documentation attached');
+                showToast('Sent Successfully', 'Estimate forwarded to insurance adjuster', 'success');
+            }, 2000);
+        }
+
+        function addToAccuLynx() {
+            showToast('Adding to CRM', 'Creating job in AccuLynx CRM system...', 'info');
+            
+            setTimeout(() => {
+                addActivity('💼 Job added to AccuLynx CRM');
+                addActivity('📱 Customer follow-up scheduled');
+                addActivity('🤖 Retell AI task assignment: Complete');
+                showToast('Job Created', 'New opportunity added to CRM pipeline', 'success');
+            }, 2500);
+        }
+
+        // Lead Capture Functions
+        function scheduleDemo() {
+            const companyName = document.getElementById('companyName').value;
+            const email = document.getElementById('email').value;
+            const phone = document.getElementById('phone').value;
+            
+            if (!companyName || !email || !phone) {
+                showToast('Missing Information', 'Please fill in all fields', 'error');
+                return;
+            }
+            
+            showToast('Demo Scheduled', 'Our team will contact you within 24 hours', 'success');
+            addActivity(`📅 Demo scheduled: ${companyName}`);
+            closeLeadModal();
+        }
+
+        function startFreeTrial() {
+            const email = document.getElementById('email').value;
+            
+            if (!email) {
+                showToast('Email Required', 'Please enter your business email', 'error');
+                return;
+            }
+            
+            showToast('Trial Activated', '14-day free trial started - Check your email', 'success');
+            addActivity('🆓 Free trial activated');
+            closeLeadModal();
+        }
+
+        function closeLeadModal() {
+            document.getElementById('leadCaptureModal').classList.add('hidden');
+        }
+
+        // --- Storm Response Logic ---
+        function activateStormResponse() {
+            document.getElementById('storm-alert').classList.remove('hidden');
+            document.getElementById('no-storm-alert').classList.add('hidden');
+
+            showToast('StormAI Activated', 'Automated storm response protocol initiated!', 'error');
+            addActivity('🚨 STORM AI PROTOCOL ACTIVATED. DFW high-alert.', 'storm');
+            updatePerformancePanel('perf-hailtrace', 'ACTIVE', 'red');
+
+            // Simulate lead generation from storm
+            setTimeout(() => {
+                generateAILeads(2, 'storm');
+            }, 2000);
+        }
+
+        // --- Utility Functions ---
+        function addActivity(message, type = 'info') {
+            activityCount++;
+            const feedDiv = document.getElementById('activityFeed');
+            const activityDiv = document.createElement('div');
+            activityDiv.className = 'text-sm p-3 border-l-2 border-blue-500 bg-blue-50 mb-2 slide-in-right';
+            
+            let icon = '';
+            let borderColor = 'border-gray-700';
+
+            switch (type) {
+                case 'retell': icon = '<i data-lucide="phone" class="w-4 h-4 mr-2 text-blue-400"></i>'; borderColor = 'border-blue-500'; break;
+                case 'openai': icon = '<i data-lucide="cpu" class="w-4 h-4 mr-2 text-purple-400"></i>'; borderColor = 'border-purple-500'; break;
+                case 'estimator': icon = '<i data-lucide="drone" class="w-4 h-4 mr-2 text-green-400"></i>'; borderColor = 'border-green-500'; break;
+                case 'storm': icon = '<i data-lucide="cloud-lightning" class="w-4 h-4 mr-2 text-red-400"></i>'; borderColor = 'border-red-500'; break;
+                case 'new-lead': icon = '<i data-lucide="user-plus" class="w-4 h-4 mr-2 text-blue-400"></i>'; borderColor = 'border-blue-500'; break;
+                case 'connected': icon = '<i data-lucide="link" class="w-4 h-4 mr-2 text-green-400"></i>'; borderColor = 'border-green-500'; break;
+                default: icon = '<i data-lucide="info" class="w-4 h-4 mr-2 text-gray-400"></i>';
+            }
+
+            activityDiv.innerHTML = `
+                <div class="flex items-start">
+                    ${icon}
+                    <div>
+                        <div class="font-medium text-gray-200">${message}</div>
+                        <div class="text-gray-500 text-xs">${new Date().toLocaleTimeString()}</div>
+                    </div>
+                </div>
+            `;
+            
+            feedDiv.insertBefore(activityDiv, feedDiv.firstChild);
+            lucide.createIcons();
+            
+            // Keep only last 12 activities
+            while (feedDiv.children.length > 12) {
+                feedDiv.removeChild(feedDiv.lastChild);
+            }
+        }
+
+        function showToast(title, message, type = 'info') {
+            const colors = {
+                success: 'bg-green-600',
+                error: 'bg-red-600',
+                info: 'bg-blue-600',
+                warning: 'bg-yellow-600'
+            };
+            
+            const icons = {
+                success: 'check-circle',
+                error: 'alert-circle',
+                info: 'info',
+                warning: 'alert-triangle'
+            };
+
+            const toastDiv = document.createElement('div');
+            toastDiv.className = `${colors[type]} text-white p-4 rounded-lg shadow-lg max-w-sm bounce-in`;
+            toastDiv.innerHTML = `
+                <div class="flex items-start">
+                    <i data-lucide="${icons[type]}" class="w-5 h-5 mr-3 mt-0.5"></i>
+                    <div>
+                        <div class="font-semibold">${title}</div>
+                        <div class="text-sm opacity-90">${message}</div>
+                    </div>
+                    <button onclick="this.parentElement.parentElement.remove()" class="ml-4 text-white hover:text-gray-200">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            `;
+            
+            document.getElementById('toastContainer').appendChild(toastDiv);
+            lucide.createIcons();
+            
+            // Auto remove after 7 seconds
+            setTimeout(() => {
+                if (toastDiv.parentNode) {
+                    toastDiv.style.opacity = '0';
+                    toastDiv.style.transform = 'translateX(100%)';
+                    setTimeout(() => toastDiv.remove(), 300);
+                }
+            }, 7000);
+        }
+
+        function updatePipeline(stage, count) {
+            pipelineCounts[stage] += count;
+            document.getElementById(`pipeline-${stage}`).textContent = pipelineCounts[stage];
+        }
+
+        function updatePerformancePanel(id, status, color) {
+            const element = document.getElementById(id);
+            if(element){
+                element.textContent = status;
+                element.className = `text-${color}-400 ${status === 'ACTIVE' || status === 'TRIGGERED' ? 'shimmer' : ''}`;
+            }
+        }
+
+        // Initialize roof estimator drag and drop on load
+        document.addEventListener('DOMContentLoaded', function() {
+            setupRoofEstimator();
+        });
+
+    </script>
+</body>
+</html>

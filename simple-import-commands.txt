@@ -1,0 +1,50 @@
+# Simple PowerShell commands to import CSV files
+# Copy and paste these commands into your PowerShell terminal one by one
+
+# IMPORTANT: Replace "YOUR_ACTUAL_SUPABASE_ANON_KEY" with your real Supabase anon key
+$supabaseKey = "YOUR_ACTUAL_SUPABASE_ANON_KEY"
+
+# If you don't know your key, you can find it in your Supabase project dashboard
+# Or run this command to be prompted for it:
+# $supabaseKey = Read-Host "Enter your Supabase anon key"
+
+# Set up the headers with your authorization key
+$headers = @{
+    "Content-Type" = "application/json"
+    "Authorization" = "Bearer $supabaseKey"
+}
+
+# Import each CSV file one by one
+# Copy and paste each of these blocks into PowerShell:
+
+# 1. DFW Call List Batch (Automotive/Medical Mix) 2025-10-18
+$body1 = '{"url":"https://tbvbgxfgadgdctsfjkmm.supabase.co/storage/v1/object/public/dashboard%20leads/dfw_call_list_batch_automotive_medical_mix_2025-10-18.csv"}'
+Invoke-RestMethod -Uri "https://tbvbgxfgadgdctsfjkmm.functions.supabase.co/csv_importer" -Method POST -Headers $headers -Body $body1
+Write-Host "Imported DFW Call List Batch" -ForegroundColor Green
+
+# 2. DFW From Indeed Targets
+$body2 = '{"url":"https://tbvbgxfgadgdctsfjkmm.supabase.co/storage/v1/object/public/dashboard%20leads/dfw_from_indeed_targets.csv"}'
+Invoke-RestMethod -Uri "https://tbvbgxfgadgdctsfjkmm.functions.supabase.co/csv_importer" -Method POST -Headers $headers -Body $body2
+Write-Host "Imported DFW From Indeed Targets" -ForegroundColor Green
+
+# 3. DFW Front Desk Targets
+$body3 = '{"url":"https://tbvbgxfgadgdctsfjkmm.supabase.co/storage/v1/object/public/dashboard%20leads/dfw_front_desk_targets.csv"}'
+Invoke-RestMethod -Uri "https://tbvbgxfgadgdctsfjkmm.functions.supabase.co/csv_importer" -Method POST -Headers $headers -Body $body3
+Write-Host "Imported DFW Front Desk Targets" -ForegroundColor Green
+
+# 4. DFW Prioritized Targets
+$body4 = '{"url":"https://tbvbgxfgadgdctsfjkmm.supabase.co/storage/v1/object/public/dashboard%20leads/dfw_prioritized_targets.csv"}'
+Invoke-RestMethod -Uri "https://tbvbgxfgadgdctsfjkmm.functions.supabase.co/csv_importer" -Method POST -Headers $headers -Body $body4
+Write-Host "Imported DFW Prioritized Targets" -ForegroundColor Green
+
+# 5. Forsythe Call List Batch 03
+$body5 = '{"url":"https://tbvbgxfgadgdctsfjkmm.supabase.co/storage/v1/object/public/dashboard%20leads/forsythe_call_list_batch_03.csv"}'
+Invoke-RestMethod -Uri "https://tbvbgxfgadgdctsfjkmm.functions.supabase.co/csv_importer" -Method POST -Headers $headers -Body $body5
+Write-Host "Imported Forsythe Call List Batch 03" -ForegroundColor Green
+
+# 6. Forsythe Indeed Lead List Template
+$body6 = '{"url":"https://tbvbgxfgadgdctsfjkmm.supabase.co/storage/v1/object/public/dashboard%20leads/forsythe_indeed_lead_list_template.csv"}'
+Invoke-RestMethod -Uri "https://tbvbgxfgadgdctsfjkmm.functions.supabase.co/csv_importer" -Method POST -Headers $headers -Body $body6
+Write-Host "Imported Forsythe Indeed Lead List Template" -ForegroundColor Green
+
+Write-Host "All imports completed!" -ForegroundColor Green

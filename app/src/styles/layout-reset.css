@@ -1,0 +1,33 @@
+/* Layout Reset - Emergency Fix */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+#__next {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.main-content {
+  flex: 1;
+  display: flex;
+}
+
+.sidebar {
+  width: 260px;
+  flex-shrink: 0;
+}
+
+.content-area {
+  flex: 1;
+  overflow: auto;
+}
+
+/* Force visibility */
+body, html, #__next, .sidebar, .content-area {
+  background: #111316 !important;
+  color: #ECE8E1 !important;
+}

@@ -1,0 +1,29 @@
+{
+  "lead_name": "John Smith",
+  "lead_email": "john.smith@example.com",
+  "lead_phone": "+15551234567",
+  "accountName": "Tech Solutions Inc.",
+  "callDuration": 180,
+  "outcome": "CONNECTED",
+  "disposition": "QUALIFIED_INTERESTED",
+  "notes": "Interested in enterprise solution. Scheduled demo for next week.",
+  "urgency_level": "A+",
+  "qualification_status": "QUALIFIED",
+  "booked_appointment_time": "2023-11-20T10:00:00Z",
+  "transcript": "AI: Hi John, thanks for taking my call. Are you familiar with our enterprise solutions?\nJohn: Yes, I've heard good things. We're looking for something to improve our sales pipeline.\nAI: Great! Would you be interested in a 30-minute demo next week?",
+  "summary": "Lead expressed interest in enterprise solution. Qualified as high value prospect.",
+  "ai_analysis": {
+    "sentiment": "positive",
+    "key_points": [
+      "Looking for sales pipeline solution",
+      "Has budget authority",
+      "Available next week for demo"
+    ],
+    "next_action": "Schedule demo for next week"
+  },
+  "custom_fields": {
+    "industry": "Technology",
+    "company_size": "50-200 employees",
+    "pain_point": "Low conversion rates"
+  }
+}

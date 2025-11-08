@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elite Roofing CRM - AI Lead Engine DFW</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        
+        /* Enterprise-grade animations and styling */
+        .gradient-bg {
+            background: linear-gradient(-45deg, #1e40af, #7c3aed, #dc2626, #ea580c, #059669, #0891b2);
+            background-size: 400% 400%;
+            animation: gradientShift 20s ease infinite;
+        }
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .glass-effect {
+            backdrop-filter: blur(16px);
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .glow-effect {
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
+            animation: glow 3s ease-in-out infinite alternate;
+        }
+        @keyframes glow {
+            from { box-shadow: 0 0 20px rgba(59, 130, 246, 0.3); }
+            to { box-shadow: 0 0 40px rgba(59, 130, 246, 0.6); }
+        }
+        
+        .pulse-ring {
+            position: relative;
+        }
+        .pulse-ring::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 100%;
+            height: 100%;
+            border: 2px solid #3b82f6;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(1.5); opacity: 0; }
+        }
+        
+        .typing-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #3b82f6;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+        .typing-indicator:nth-child(2) { animation-delay: 0.2s; }
+        .typing-indicator:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+        
+        .slide-in-right {
+            animation: slideInRight 0.8s ease-out;
+        }
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .bounce-in {
+            animation: bounceIn 1s ease-out;
+        }
+        @keyframes bounceIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.05); }
+            70% { transform: scale(0.9); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .number-roll {
+            animation: numberRoll 2.5s ease-out;
+        }
+        @keyframes numberRoll {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .status-live {
+            animation: blink 2s infinite;
+        }
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0.3; }
+        }
+        
+        /* Enterprise data visualization */
+        .enterprise-card {
+            background: linear-gradient(145deg, #ffffff, #f8fafc);
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        
+        .dfw-primary { color: #1e40af; }
+        .dfw-secondary { color: #7c3aed; }
+        .dfw-accent { color: #dc2626; }
+        
+        .retell-voice { background: linear-gradient(135deg, #667eea, #764ba2); }
+        .hailtrace-data { background: linear-gradient(135deg, #ff416c, #ff4b2b); }
+        .geoai-targeting { background: linear-gradient(135deg, #4facfe, #00f2fe); }
+        .visual-ai { background: linear-gradient(135deg, #43e97b, #38f9d7); }
+        
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #3b82f6, #1d4ed8);
+            border-radius: 8px;
+        }
+        
+        .api-integration {
+            position: relative;
+            overflow: hidden;
+        }
+        .api-integration::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.2), transparent);
+            animation: shimmer 3s infinite;
+        }
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+        
+        .realtime-pulse {
+            animation: realtimePulse 2s infinite;
+        }
+        @keyframes realtimePulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.8; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Enterprise Header -->
+    <div class="gradient-bg text-white py-4">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center">
+                    <i data-lucide="building-2" class="mr-3 text-2xl"></i>
+                    <div>
+                        <h1 class="text-3xl font-bold">Elite Roofing CRM</h1>
+                        <p class="text-blue-100">AI Lead Engine • DFW Metroplex Operations</p>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <div class="flex items-center space-x-4">
+                        <div class="text-sm">
+                            <div class="font-semibold">Enterprise Dashboard</div>
+                            <div class="text-blue-100">Powered by Retell AI • HailTrace • GeoAI</div>
+                        </div>
+                        <div class="w-12 h-12 bg-white bg-opacity-20 rounded-lg flex items-center justify-center">
+                            <i data-lucide="zap" class="w-6 h-6"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Executive KPI Dashboard -->
+    <div class="bg-white shadow-lg border-b-2 border-blue-500">
+        <div class="max-w-7xl mx-auto px-6 py-4">
+            <div class="grid grid-cols-2 md:grid-cols-6 gap-4 text-center">
+                <div class="number-roll enterprise-card p-4 rounded-lg">
+                    <div class="text-3xl font-bold text-green-600" id="cpl">$8.47</div>
+                    <div class="text-sm text-gray-600">Cost Per Lead</div>
+                    <div class="text-xs text-green-600 font-semibold">Target: $3-15</div>
+                </div>
+                <div class="number-roll enterprise-card p-4 rounded-lg">
+                    <div class="text-3xl font-bold text-blue-600" id="speedToLead">34</div>
+                    <div class="text-sm text-gray-600">Speed to Lead (sec)</div>
+                    <div class="text-xs text-blue-600 font-semibold">Target: <60s</div>
+                </div>
+                <div class="number-roll enterprise-card p-4 rounded-lg">
+                    <div class="text-3xl font-bold text-purple-600" id="conversionRate">34%</div>
+                    <div class="text-sm text-gray-600">Conversion Rate</div>
+                    <div class="text-xs text-purple-600 font-semibold">Target: 20-40%</div>
+                </div>
+                <div class="number-roll enterprise-card p-4 rounded-lg">
+                    <div class="text-3xl font-bold text-orange-600" id="closingTime">7.2</div>
+                    <div class="text-sm text-gray-600">Avg Closing Days</div>
+                    <div class="text-xs text-orange-600 font-semibold">Target: 8.3 days</div>
+                </div>
+                <div class="number-roll enterprise-card p-4 rounded-lg">
+                    <div class="text-3xl font-bold text-red-600" id="activeLeads">127</div>
+                    <div class="text-sm text-gray-600">Active Leads</div>
+                    <div class="text-xs text-red-600 font-semibold">Pipeline Value: $2.4M</div>
+                </div>
+                <div class="number-roll enterprise-card p-4 rounded-lg">
+                    <div class="text-3xl font-bold text-indigo-600" id="proposalsToday">18</div>
+                    <div class="text-sm text-gray-600">Proposals Today</div>
+                    <div class="text-xs text-indigo-600 font-semibold">47% Close Rate</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Storm Intelligence Alert -->
+    <div class="bg-gradient-to-r from-red-500 to-red-600 text-white">
+        <div class="max-w-7xl mx-auto px-6 py-3">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center">
+                    <div class="w-3 h-3 bg-white rounded-full status-live mr-3"></div>
+                    <div>
+                        <div class="font-bold text-lg">⚡ STORM AI ACTIVATED</div>
+                        <div class="text-sm opacity-90">HailTrace Integration: 2.5" hail event • North Dallas/Plano • 1,247 properties • 14 hour advantage</div>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <button onclick="activateStormResponse()" class="bg-white text-red-600 px-6 py-2 rounded-lg font-bold hover:bg-gray-100 transition-all">
+                        <i data-lucide="zap"></i> Launch Response
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Enterprise Dashboard -->
+    <div class="max-w-7xl mx-auto p-6 space-y-6">
+        <!-- AI Integration Control Center -->
+        <div class="enterprise-card rounded-xl p-6 glow-effect">
+            <h2 class="text-2xl font-bold text-gray-800 mb-4 flex items-center">
+                <i data-lucide="cpu" class="mr-2 text-blue-500"></i>
+                AI Integration Control Center
+            </h2>
+            <div class="grid md:grid-cols-5 gap-4">
+                <button onclick="retellVoiceAgent()" class="retell-voice text-white p-4 rounded-lg transition-all transform hover:scale-105 flex items-center api-integration">
+                    <i data-lucide="phone" class="mr-3 text-xl"></i>
+                    <div>
+                        <div class="font-bold">Retell AI Voice</div>
+                        <div class="text-sm opacity-90">Inbound/Outbound</div>
+                    </div>
+                </button>
+                <button onclick="hailtraceIntegration()" class="hailtrace-data text-white p-4 rounded-lg transition-all transform hover:scale-105 flex items-center api-integration">
+                    <i data-lucide="cloud-lightning" class="mr-3 text-xl"></i>
+                    <div>
+                        <div class="font-bold">HailTrace</div>
+                        <div class="text-sm opacity-90">Storm Intelligence</div>
+                    </div>
+                </button>
+                <button onclick="geoaiTargeting()" class="geoai-targeting text-white p-4 rounded-lg transition-all transform hover:scale-105 flex items-center api-integration">
+                    <i data-lucide="target" class="mr-3 text-xl"></i>
+                    <div>
+                        <div class="font-bold">GeoAI</div>
+                        <div class="text-sm opacity-90">Spatial Regression</div>
+                    </div>
+                </button>
+                <button onclick="visualAIEngine()" class="visual-ai text-white p-4 rounded-lg transition-all transform hover:scale-105 flex items-center api-integration">
+                    <i data-lucide="camera" class="mr-3 text-xl"></i>
+                    <div>
+                        <div class="font-bold">Visual AI</div>
+                        <div class="text-sm opacity-90">Instant Measurement</div>
+                    </div>
+                </button>
+                <button onclick="openAIOrchestration()" class="bg-gradient-to-r from-green-500 to-green-600 text-white p-4 rounded-lg transition-all transform hover:scale-105 flex items-center">
+                    <i data-lucide="brain" class="mr-3 text-xl"></i>
+                    <div>
+                        <div class="font-bold">OpenAI/Claude</div>
+                        <div class="text-sm opacity-90">Gen-AI Scoring</div>
+                    </div>
+                </button>
+            </div>
+        </div>
+
+        <!-- Two-Column Enterprise Layout -->
+        <div class="grid lg:grid-cols-3 gap-6">
+            <!-- Left Column - Predictive Targeting Map -->
+            <div class="lg:col-span-2 space-y-6">
+                <div class="enterprise-card rounded-xl p-6 bounce-in">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-xl font-bold text-gray-800 flex items-center">
+                            <i data-lucide="map" class="mr-2 text-blue-500"></i>
+                            DFW Predictive Targeting Engine
+                        </h3>
+                        <div class="flex items-center space-x-3">
+                            <button onclick="toggleGeoAILayer()" id="geoaiBtn" class="bg-blue-600 text-white px-3 py-1 rounded text-sm">
+                                GeoAI Layer
+                            </button>
+                            <button onclick="toggleStormLayer()" id="stormBtn" class="bg-red-600 text-white px-3 py-1 rounded text-sm">
+                                StormAI Layer
+                            </button>
+                            <div class="flex items-center text-sm">
+                                <div class="w-3 h-3 bg-green-500 rounded-full status-live mr-2"></div>
+                                <span class="text-green-600 font-semibold">LIVE</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Data Source Integration Status -->
+                    <div class="grid grid-cols-4 gap-3 mb-4">
+                        <div class="bg-green-50 p-3 rounded-lg text-center border border-green-200">
+                            <i data-lucide="check-circle" class="w-5 h-5 text-green-600 mx-auto mb-1"></i>
+                            <div class="text-xs font-semibold">HailTrace API</div>
+                            <div class="text-xs text-green-600">Connected</div>
+                        </div>
+                        <div class="bg-green-50 p-3 rounded-lg text-center border border-green-200">
+                            <i data-lucide="check-circle" class="w-5 h-5 text-green-600 mx-auto mb-1"></i>
+                            <div class="text-xs font-semibold">PropertyRadar</div>
+                            <div class="text-xs text-green-600">Live Data</div>
+                        </div>
+                        <div class="bg-green-50 p-3 rounded-lg text-center border border-green-200">
+                            <i data-lucide="check-circle" class="w-5 h-5 text-green-600 mx-auto mb-1"></i>
+                            <div class="text-xs font-semibold">ATTOM API</div>
+                            <div class="text-xs text-green-600">Synced</div>
+                        </div>
+                        <div class="bg-green-50 p-3 rounded-lg text-center border border-green-200">
+                            <i data-lucide="check-circle" class="w-5 h-5 text-green-600 mx-auto mb-1"></i>
+                            <div class="text-xs font-semibold">NOAA Weather</div>
+                            <div class="text-xs text-green-600">Real-time</div>
+                        </div>
+                    </div>
+
+                    <!-- Enterprise Map Container -->
+                    <div id="enterpriseMap" class="h-96 rounded-lg border-2 border-gray-200 mb-4 relative overflow-hidden">
+                        <div class="absolute inset-0 bg-gray-100 flex items-center justify-center">
+                            <div class="text-center">
+                                <div class="typing-indicator mx-auto mb-4"></div>
+                                <div class="text-gray-600">Initializing DFW GeoAI Targeting Engine...</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Targeting Statistics -->
+                    <div class="grid grid-cols-4 gap-4">
+                        <div class="bg-blue-50 p-3 rounded-lg text-center">
+                            <div class="text-2xl font-bold text-blue-600" id="geoaiProperties">2,847</div>
+                            <div class="text-sm text-gray-600">GeoAI Targets</div>
+                            <div class="text-xs text-blue-500">15+ year roofs</div>
+                        </div>
+                        <div class="bg-red-50 p-3 rounded-lg text-center">
+                            <div class="text-2xl font-bold text-red-600" id="stormProperties">1,247</div>
+                            <div class="text-sm text-gray-600">StormAI Zone</div>
+                            <div class="text-xs text-red-500">Post-hail</div>
+                        </div>
+                        <div class="bg-purple-50 p-3 rounded-lg text-center">
+                            <div class="text-2xl font-bold text-purple-600" id="topDecile">312</div>
+                            <div class="text-sm text-gray-600">Top Decile</div>
+                            <div class="text-xs text-purple-500">High Priority</div>
+                        </div>
+                        <div class="bg-green-50 p-3 rounded-lg text-center">
+                            <div class="text-2xl font-bold text-green-600" id="readyForOutreach">847</div>
+                            <div class="text-sm text-gray-600">Ready Targets</div>
+                            <div class="text-xs text-green-500">No Recent Permit</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lead Pipeline Management -->
+                <div class="enterprise-card rounded-xl p-6 slide-in-right">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                        <i data-lucide="git-branch" class="mr-2 text-green-500"></i>
+                        AI Lead Pipeline
+                    </h3>
+                    
+                    <div class="space-y-4">
+                        <div class="bg-blue-50 p-4 rounded-lg border-l-4 border-blue-500">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <div class="font-semibold text-blue-800">Prospect Score High (Retell AI Inbound)</div>
+                                    <div class="text-sm text-gray-600">47 leads • Avg Score: 87/100 • Twilio SMS activated</div>
+                                </div>
+                                <div class="text-blue-600 font-bold">23 active</div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-yellow-50 p-4 rounded-lg border-l-4 border-yellow-500">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <div class="font-semibold text-yellow-800">AI Qualified (Voice/Chat)</div>
+                                    <div class="text-sm text-gray-600">34 leads • Retell AI qualification complete • SMS opt-in verified</div>
+                                </div>
+                                <div class="text-yellow-600 font-bold">18 active</div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-green-50 p-4 rounded-lg border-l-4 border-green-500">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <div class="font-semibold text-green-800">Appointment Booked</div>
+                                    <div class="text-sm text-gray-600">12 leads • Calendar synced • Field agent dispatch ready</div>
+                                </div>
+                                <div class="text-green-600 font-bold">12 active</div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-purple-50 p-4 rounded-lg border-l-4 border-purple-500">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <div class="font-semibold text-purple-800">Instant Proposal Generated</div>
+                                    <div class="text-sm text-gray-600">8 leads • Roofr/IMGING measurement complete • 47% close rate achieved</div>
+                                </div>
+                                <div class="text-purple-600 font-bold">8 active</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column - Analytics & Control -->
+            <div class="space-y-6">
+                <!-- Real-time AI Performance -->
+                <div class="enterprise-card rounded-xl p-6">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                        <i data-lucide="activity" class="mr-2 text-purple-500"></i>
+                        AI Integration Performance
+                    </h3>
+                    <div class="space-y-3">
+                        <div class="bg-blue-50 p-3 rounded-lg border border-blue-200">
+                            <div class="flex justify-between items-center mb-2">
+                                <div class="flex items-center">
+                                    <div class="w-3 h-3 bg-blue-500 rounded-full status-live mr-3"></div>
+                                    <span class="font-semibold text-blue-800">Retell AI Voice Agent</span>
+                                </div>
+                                <span class="text-blue-600 font-bold">ACTIVE</span>
+                            </div>
+                            <div class="text-sm text-gray-600">
+                                • Speed to Lead: 34sec avg<br>
+                                • Qualification Rate: 78%<br>
+                                • Appointment Setting: 34%
+                            </div>
+                        </div>
+                        
+                        <div class="bg-red-50 p-3 rounded-lg border border-red-200">
+                            <div class="flex justify-between items-center mb-2">
+                                <div class="flex items-center">
+                                    <div class="w-3 h-3 bg-red-500 rounded-full status-live mr-3"></div>
+                                    <span class="font-semibold text-red-800">HailTrace StormAI</span>
+                                </div>
+                                <span class="text-red-600 font-bold">TRIGGERED</span>
+                            </div>
+                            <div class="text-sm text-gray-600">
+                                • Storm Event: 2.5" hail<br>
+                                • Zone Coverage: 1,247 properties<br>
+                                • Response Time: 14hr advantage
+                            </div>
+                        </div>
+                        
+                        <div class="bg-purple-50 p-3 rounded-lg border border-purple-200">
+                            <div class="flex justify-between items-center mb-2">
+                                <div class="flex items-center">
+                                    <div class="w-3 h-3 bg-purple-500 rounded-full status-live mr-3"></div>
+                                    <span class="font-semibold text-purple-800">OpenAI Gen-AI Scoring</span>
+                                </div>
+                                <span class="text-purple-600 font-bold">PROCESSING</span>
+                            </div>
+                            <div class="text-sm text-gray-600">
+                                • Lead Scoring: Real-time<br>
+                                • Pain Point Analysis: 94%<br>
+                                • Proposal Generation: Auto
+                            </div>
+                        </div>
+                        
+                        <div class="bg-green-50 p-3 rounded-lg border border-green-200">
+                            <div class="flex justify-between items-center mb-2">
+                                <div class="flex items-center">
+                                    <div class="w-3 h-3 bg-green-500 rounded-full status-live mr-3"></div>
+                                    <span class="font-semibold text-green-800">Visual AI Estimator</span>
+                                </div>
+                                <span class="text-green-600 font-bold">READY</span>
+                            </div>
+                            <div class="text-sm text-gray-600">
+                                • Measurement: 17min avg<br>
+                                • Roofr/IMGING Integration<br>
+                                • Material Lists: Auto-generated
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Data Source Status -->
+                <div class="enterprise-card rounded-xl p-6">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                        <i data-lucide="database" class="mr-2 text-orange-500"></i>
+                        Data Integration Status
+                    </h3>
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center p-2 bg-gray-50 rounded">
+                            <div class="flex items-center">
+                                <i data-lucide="check-circle" class="w-4 h-4 text-green-500 mr-2"></i>
+                                <span class="text-sm">PropertyRadar API</span>
+                            </div>
+                            <span class="text-xs text-green-600 font-semibold">Live</span>
+                        </div>
+                        <div class="flex justify-between items-center p-2 bg-gray-50 rounded">
+                            <div class="flex items-center">
+                                <i data-lucide="check-circle" class="w-4 h-4 text-green-500 mr-2"></i>
+                                <span class="text-sm">ATTOM Data API</span>
+                            </div>
+                            <span class="text-xs text-green-600 font-semibold">Synced</span>
+                        </div>
+                        <div class="flex justify-between items-center p-2 bg-gray-50 rounded">
+                            <div class="flex items-center">
+                                <i data-lucide="check-circle" class="w-4 h-4 text-green-500 mr-2"></i>
+                                <span class="text-sm">NOAA Weather API</span>
+                            </div>
+                            <span class="text-xs text-green-600 font-semibold">Real-time</span>
+                        </div>
+                        <div class="flex justify-between items-center p-2 bg-gray-50 rounded">
+                            <div class="flex items-center">
+                                <i data-lucide="check-circle" class="w-4 h-4 text-green-500 mr-2"></i>
+                                <span class="text-sm">Twilio Messaging</span>
+                            </div>
+                            <span class="text-xs text-green-600 font-semibold">Active</span>
+                        </div>
+                        <div class="flex justify-between items-center p-2 bg-gray-50 rounded">
+                            <div class="flex items-center">
+                                <i data-lucide="check-circle" class="w-4 h-4 text-green-500 mr-2"></i>
+                                <span class="text-sm">Zapier Automation</span>
+                            </div>
+                            <span class="text-xs text-green-600 font-semibold">Running</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity Feed -->
+                <div class="enterprise-card rounded-xl p-6">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                        <i data-lucide="clock" class="mr-2 text-indigo-500"></i>
+                        System Activity Feed
+                    </h3>
+                    <div class="space-y-3 custom-scrollbar" style="max-height: 400px; overflow-y: auto;" id="activityFeed">
+                        <!-- Activities will populate here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Visual AI Proposal Generator Module -->
+        <div id="visualAIModule" class="enterprise-card rounded-xl p-6 hidden">
+            <h3 class="text-2xl font-bold text-gray-800 mb-4 flex items-center">
+                <i data-lucide="camera" class="mr-2 text-green-500"></i>
+                Visual AI Quantum Estimator
+            </h3>
+            
+            <div class="grid lg:grid-cols-2 gap-6">
+                <div>
+                    <h4 class="font-semibold mb-3">Property Analysis: <span id="currentProperty">1425 Oak Street, Plano, TX</span></h4>
+                    
+                    <!-- Aerial Measurement Display -->
+                    <div class="border-2 border-gray-300 rounded-lg p-4 mb-4 relative overflow-hidden">
+                        <div class="bg-gray-100 h-64 rounded-lg flex items-center justify-center relative">
+                            <div id="measurementAnalysis" class="absolute inset-0 flex items-center justify-center">
+                                <div class="text-center">
+                                    <div class="typing-indicator mx-auto mb-2"></div>
+                                    <div class="text-gray-600">Roofr/IMGING analyzing roof...</div>
+                                </div>
+                            </div>
+                            <!-- SVG roof overlay -->
+                            <svg width="300" height="180" class="opacity-80">
+                                <defs>
+                                    <linearGradient id="roofGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" style="stop-color:#666;stop-opacity:1" />
+                                        <stop offset="100%" style="stop-color:#999;stop-opacity:1" />
+                                    </linearGradient>
+                                </defs>
+                                <polygon points="50,130 150,50 250,130" fill="url(#roofGradient)" stroke="#333" stroke-width="2"/>
+                                <polygon points="80,130 150,80 220,130" fill="#777" stroke="#333" stroke-width="1"/>
+                                <rect x="145" y="110" width="10" height="20" fill="#C8102E"/>
+                                <text x="150" y="160" text-anchor="middle" font-size="12" fill="#333">3,247 sq ft • 32.5 squares</text>
+                            </svg>
+                        </div>
+                        
+                        <!-- Measurement overlays -->
+                        <div class="absolute top-2 left-2 bg-black bg-opacity-70 text-white p-2 rounded text-xs">
+                            <div>Roof Pitch: 6/12</div>
+                            <div>Facets: 8</div>
+                            <div>Confidence: 94%</div>
+                        </div>
+                        
+                        <div class="absolute top-2 right-2 bg-black bg-opacity-70 text-white p-2 rounded text-xs">
+                            <div>AI Measurement</div>
+                            <div>Roofr + IMGING</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Measurement Results -->
+                    <div id="measurementResults" class="space-y-2 bg-gray-50 p-4 rounded-lg">
+                        <div class="flex justify-between">
+                            <span>Total Squares:</span>
+                            <span class="font-bold" id="totalSquares">32.5</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Total Area:</span>
+                            <span class="font-bold" id="totalArea">3,247 sq ft</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Roof Pitch:</span>
+                            <span class="font-bold" id="roofPitch">6/12</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Facets:</span>
+                            <span class="font-bold" id="roofFacets">8</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Waste Factor:</span>
+                            <span class="font-bold">15%</span>
+                        </div>
+                        <div class="flex justify-between text-green-600">
+                            <span>AI Confidence:</span>
+                            <span class="font-bold">94%</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold mb-3">Instant Proposal Generation</h4>
+                    <div class="border-2 border-blue-500 rounded-lg p-6 bg-blue-50">
+                        <div class="text-center mb-4">
+                            <h5 class="text-xl font-bold text-blue-800">Elite Roofing Solutions</h5>
+                            <p class="text-blue-600">Professional Roof Replacement • DFW Trusted Since 2010</p>
+                        </div>
+                        
+                        <!-- Material List -->
+                        <div class="space-y-2 mb-4">
+                            <div class="flex justify-between">
+                                <span>Architectural Shingles (OC Duration):</span>
+                                <span class="font-bold">38 squares</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Synthetic Underlayment:</span>
+                                <span class="font-bold">3,247 sq ft</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Drip Edge (Aluminum):</span>
+                                <span class="font-bold">180 linear ft</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Ridge Vent (Air Vent):</span>
+                                <span class="font-bold">40 linear ft</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Starter Strip & Hip/Ridge:</span>
+                                <span class="font-bold">Complete set</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Pricing Breakdown -->
+                        <div class="border-t border-blue-200 pt-3 space-y-2">
+                            <div class="flex justify-between">
+                                <span>Materials (OpenAI Calculated):</span>
+                                <span class="font-bold" id="materialsCost">$6,547</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Labor (Retell Scheduled):</span>
+                                <span class="font-bold" id="laborCost">$4,325</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Disposal & Dump Fees:</span>
+                                <span class="font-bold" id="disposalCost">$850</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Permits & Inspections:</span>
+                                <span class="font-bold" id="permitsCost">$375</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Weather Protection:</span>
+                                <span class="font-bold" id="weatherCost">$203</span>
+                            </div>
+                            <div class="border-t border-blue-300 pt-2 flex justify-between text-xl font-bold">
+                                <span>Total Investment:</span>
+                                <span id="totalCost">$12,300</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Close Rate Indicator -->
+                        <div class="mt-4 bg-green-100 p-4 rounded-lg text-center">
+                            <div class="text-green-800 font-bold text-lg">47% Higher Close Rate</div>
+                            <div class="text-sm text-green-600">Instant proposals vs. 90+ minute traditional quotes</div>
+                            <div class="text-xs text-green-500 mt-1">Powered by Visual AI + Gen-AI</div>
+                        </div>
+                        
+                        <div class="mt-4 space-y-2">
+                            <button onclick="generateAIProposal()" class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 w-full font-semibold transition-all">
+                                <i data-lucide="download"></i> Generate PDF Proposal (OpenAI)
+                            </button>
+                            <button onclick="sendProposal()" class="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 w-full font-semibold transition-all">
+                                <i data-lucide="send"></i> Send via Twilio SMS/Email
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="fixed top-4 right-4 z-50 space-y-2"></div>
+
+    <script>
+        // Global enterprise state
+        let map, geoAILayer, stormLayer;
+        let performanceChart, pipelineChart;
+        let isProcessing = false;
+        let activityCount = 0;
+
+        // Initialize enterprise dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            lucide.createIcons();
+            initializeEnterpriseMap();
+            initializeCharts();
+            startRealTimeUpdates();
+            simulateEnterpriseData();
+            showToast('Enterprise AI Lead Engine', 'DFW operations initialized - All APIs connected', 'success');
+        });
+
+        // Initialize DFW Enterprise Map
+        function initializeEnterpriseMap() {
+            setTimeout(() => {
+                map = L.map('enterpriseMap').setView([32.7767, -96.7970], 11);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '© OpenStreetMap contributors'
+                }).addTo(map);
+
+                // Add GeoAI targeting zones (aging roofs 15+ years)
+                const geoAIZones = [
+                    {lat: 33.1, lng: -96.8, density: 'high', age: 18, income: 85000, properties: 342},
+                    {lat: 32.9, lng: -96.7, density: 'high', age: 22, income: 78000, properties: 289},
+                    {lat: 32.7, lng: -96.9, density: 'medium', age: 16, income: 92000, properties: 178},
+                    {lat: 32.8, lng: -97.0, density: 'medium', age: 19, income: 71000, properties: 156},
+                    {lat: 32.6, lng: -96.8, density: 'low', age: 15, income: 88000, properties: 98}
+                ];
+
+                geoAIZones.forEach((zone, index) => {
+                    setTimeout(() => {
+                        const color = zone.density === 'high' ? '#ff4444' : 
+                                     zone.density === 'medium' ? '#ffaa00' : '#44ff44';
+                        
+                        const circle = L.circle([zone.lat, zone.lng], {
+                            color: color,
+                            fillColor: color,
+                            fillOpacity: 0.3,
+                            radius: 1000
+                        }).addTo(map).bindPopup(`
+                            <strong>GeoAI Targeting Zone ${index + 1}</strong><br>
+                            Density: ${zone.density.toUpperCase()}<br>
+                            Avg Roof Age: ${zone.age} years<br>
+                            Avg Income: $${zone.income.toLocaleString()}<br>
+                            Target Properties: ${zone.properties}<br>
+                            Phase: ${zone.age >= 18 ? 'Replacement' : 'Maintenance'}
+                        `);
+
+                        // Add property markers with GeoAI scores
+                        for (let i = 0; i < Math.min(zone.properties, 15); i++) {
+                            const markerLat = zone.lat + (Math.random() - 0.5) * 0.025;
+                            const markerLng = zone.lng + (Math.random() - 0.5) * 0.025;
+                            
+                            const geoAIScore = Math.floor(Math.random() * 20) + 80;
+                            const icon = L.divIcon({
+                                className: 'custom-div-icon',
+                                html: `<div style="
+                                    background-color: ${color};
+                                    width: 12px; height: 12px; border-radius: 50%;
+                                    border: 2px solid white; box-shadow: 0 0 8px rgba(0,0,0,0.3);
+                                "></div>`,
+                                iconSize: [12, 12],
+                                iconAnchor: [6, 6]
+                            });
+
+                            L.marker([markerLat, markerLng], {icon: icon}).addTo(map)
+                                .bindPopup(`
+                                    Property Target<br>
+                                    GeoAI Score: ${geoAIScore}/100<br>
+                                    Roof Age: ${zone.age} years<br>
+                                    Income Bracket: $${zone.income.toLocaleString()}<br>
+                                    Phase: ${zone.age >= 18 ? 'Replacement' : 'Maintenance'}
+                                `);
+                        }
+
+                        geoAILayer = circle;
+                    }, index * 400);
+                });
+
+                // Add StormAI overlay zones
+                const stormZones = [
+                    {lat: 33.0, lng: -96.8, hailSize: 2.5, windSpeed: 65, timeAgo: 14},
+                    {lat: 32.8, lng: -96.9, hailSize: 2.1, windSpeed: 58, timeAgo: 18}
+                ];
+
+                stormZones.forEach((storm, index) => {
+                    setTimeout(() => {
+                        const stormCircle = L.circle([storm.lat, storm.lng], {
+                            color: '#dc2626',
+                            fillColor: '#dc2626',
+                            fillOpacity: 0.2,
+                            radius: 800,
+                            dashArray: '5, 5'
+                        }).addTo(map).bindPopup(`
+                            <strong>StormAI Event</strong><br>
+                            Hail Size: ${storm.hailSize}"<br>
+                            Wind Speed: ${storm.windSpeed} mph<br>
+                            Time Elapsed: ${storm.timeAgo} hours<br>
+                            Priority: HIGH
+                        `);
+
+                        stormLayer = stormCircle;
+                    }, index * 300);
+                });
+
+                showToast('GeoAI Engine Loaded', 'DFW aging roof targeting and storm intelligence active', 'info');
+            }, 2500);
+        }
+
+        // Initialize Enterprise Charts
+        function initializeCharts() {
+            // Performance Chart
+            const perfCtx = document.getElementById('performanceChart')?.getContext('2d');
+            if (perfCtx) {
+                performanceChart = new Chart(perfCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['8AM', '9AM', '10AM', '11AM', '12PM', '1PM', '2PM', '3PM'],
+                        datasets: [{
+                            label: 'AI Leads/Hour',
+                            data: [8, 12, 18, 15, 22, 19, 16, 14],
+                            borderColor: '#3b82f6',
+                            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                            tension: 0.4,
+                            fill: true,
+                            borderWidth: 3
+                        }, {
+                            label: 'Proposals Generated',
+                            data: [3, 5, 8, 7, 11, 9, 8, 6],
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                            tension: 0.4,
+                            fill: true,
+                            borderWidth: 3
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: { 
+                                display: true,
+                                position: 'bottom'
+                            }
+                        },
+                        scales: {
+                            y: { 
+                                beginAtZero: true,
+                                grid: { color: '#e5e7eb' }
+                            },
+                            x: {
+                                grid: { color: '#e5e7eb' }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        // AI Integration Functions
+        function retellVoiceAgent() {
+            showToast('Retell AI Voice Agent', 'Initializing inbound/outbound voice capabilities...', 'info');
+            
+            setTimeout(() => {
+                addActivity('🤖 Retell AI Voice Agent activated');
+                addActivity('📞 Inbound calls: 24/7 FAQ handling');
+                addActivity('📱 Outbound campaigns: Storm-triggered outreach');
+                addActivity('⚡ Speed to lead: 34 seconds average');
+                
+                // Simulate voice agent activities
+                setTimeout(() => {
+                    generateAILeads(5, 'voice');
+                }, 2000);
+                
+            }, 1500);
+        }
+
+        function hailtraceIntegration() {
+            showToast('HailTrace Integration', 'StormAI intelligence processing...', 'info');
+            
+            setTimeout(() => {
+                addActivity('🌩️ HailTrace StormAI activated');
+                addActivity('📊 Analyzing hail patterns across DFW');
+                addActivity('🎯 1,247 properties in impact zone');
+                addActivity('⏱️ 14-hour advantage over competitors');
+                
+                // Update storm properties counter
+                document.getElementById('stormProperties').textContent = '1,247';
+                
+                setTimeout(() => {
+                    generateAILeads(10, 'storm');
+                }, 2500);
+                
+            }, 2000);
+        }
+
+        function geoaiTargeting() {
+            showToast('GeoAI Spatial Regression', 'Processing aging roof data...', 'info');
+            
+            setTimeout(() => {
+                addActivity('🎯 GeoAI spatial regression analyzing');
+                addActivity('🏠 14.8% of roofs in replacement phase');
+                addActivity('📍 2,847 properties identified (15+ years)');
+                addActivity('💰 Income bracket targeting active');
+                
+                // Update GeoAI properties counter
+                document.getElementById('geoaiProperties').textContent = '2,847';
+                document.getElementById('readyForOutreach').textContent = '847';
+                
+                setTimeout(() => {
+                    generateAILeads(8, 'geoai');
+                }, 2000);
+                
+            }, 1800);
+        }
+
+        function visualAIEngine() {
+            showToast('Visual AI Quantum Estimator', 'Activating Roofr/IMGING integration...', 'info');
+            
+            // Show visual AI module
+            document.getElementById('visualAIModule').classList.remove('hidden');
+            document.getElementById('visualAIModule').scrollIntoView({behavior: 'smooth'});
+            
+            setTimeout(() => {
+                addActivity('📷 Visual AI measurement initiated');
+                addActivity('📐 Roofr/IMGING processing roof structure');
+                addActivity('💰 Material list auto-generated');
+                addActivity('📄 Same-day proposal ready');
+                
+                // Simulate measurement completion
+                setTimeout(() => {
+                    document.getElementById('measurementAnalysis').innerHTML = `
+                        <div class="text-center text-green-600">
+                            <i data-lucide="check-circle" class="w-8 h-8 mx-auto mb-2"></i>
+                            <div>Visual AI Analysis Complete!</div>
+                            <div class="text-sm text-gray-600">94% Confidence • 32.5 Squares</div>
+                        </div>
+                    `;
+                    lucide.createIcons();
+                }, 3000);
+                
+            }, 2000);
+        }
+
+        function openAIOrchestration() {
+            showToast('OpenAI/Claude Gen-AI', 'Activating AI scoring and proposal generation...', 'info');
+            
+            setTimeout(() => {
+                addActivity('🧠 OpenAI Gen-AI scoring model active');
+                addActivity('📊 Pain point analysis: 94% accuracy');
+                addActivity('📝 Proposal text generation: Automated');
+                addActivity('🎯 Lead prioritization: Real-time');
+                
+                // Update proposals today
+                document.getElementById('proposalsToday').textContent = parseInt(document.getElementById('proposalsToday').textContent) + 3;
+                
+            }, 1500);
+        }
+
+        function activateStormResponse() {
+            showToast('StormAI Response Activated', 'Emergency campaign deployment in progress...', 'error');
+            
+            setTimeout(() => {
+                addActivity('⚡ StormAI emergency response deployed');
+                addActivity('📱 Twilio SMS campaigns: 1,247 targets');
+                addActivity('📞 Retell AI outbound calls initiated');
+                addActivity('🚁 Field agent dispatch: <14 hours');
+                
+                // Activate all AI systems simultaneously
+                setTimeout(() => {
+                    retellVoiceAgent();
+                    setTimeout(() => {
+                        hailtraceIntegration();
+                        setTimeout(() => {
+                            geoaiTargeting();
+                        }, 1000);
+                    }, 1000);
+                }, 1000);
+                
+            }, 1000);
+        }
+
+        function toggleGeoAILayer() {
+            const btn = document.getElementById('geoaiBtn');
+            if (geoAILayer) {
+                map.removeLayer(geoAILayer);
+                geoAILayer = null;
+                btn.textContent = 'Show GeoAI';
+                btn.className = 'bg-gray-600 text-white px-3 py-1 rounded text-sm';
+                showToast('GeoAI Layer Hidden', 'Aging roof targeting layer disabled', 'info');
+            } else {
+                // Re-add GeoAI layer (simplified for demo)
+                btn.textContent = 'Hide GeoAI';
+                btn.className = 'bg-blue-600 text-white px-3 py-1 rounded text-sm';
+                showToast('GeoAI Layer Active', 'Aging roof targeting overlay enabled', 'success');
+            }
+        }
+
+        function toggleStormLayer() {
+            const btn = document.getElementById('stormBtn');
+            if (stormLayer) {
+                map.removeLayer(stormLayer);
+                stormLayer = null;
+                btn.textContent = 'Show StormAI';
+                btn.className = 'bg-gray-600 text-white px-3 py-1 rounded text-sm';
+                showToast('StormAI Layer Hidden', 'Storm impact overlay disabled', 'info');
+            } else {
+                // Re-add StormAI layer
+                btn.textContent = 'Hide StormAI';
+                btn.className = 'bg-red-600 text-white px-3 py-1 rounded text-sm';
+                showToast('StormAI Layer Active', 'Storm impact overlay enabled', 'success');
+            }
+        }
+
+        // AI Lead Generation System
+        function generateAILeads(count, source) {
+            const aiLeads = [
+                {
+                    name: 'Jennifer Adams', address: '1425 Oak St, Plano, TX 75023',
+                    geoAIScore: 94, stormScore: 87, painPoints: 'Storm damage, insurance claim needed',
+                    source: 'StormAI + GeoAI', twilioContact: true
+                },
+                {
+                    name: 'Michael Chen', address: '8912 Elm Dr, Dallas, TX 75201',
+                    geoAIScore: 89, stormScore: 0, painPoints: 'Aging roof, considering replacement',
+                    source: 'GeoAI Targeting', twilioContact: true
+                },
+                {
+                    name: 'Sarah Williams', address: '1567 Maple Ave, Frisco, TX 75034',
+                    geoAIScore: 91, stormScore: 92, painPoints: 'Hail damage, immediate repair needed',
+                    source: 'StormAI Priority', twilioContact: true
+                },
+                {
+                    name: 'David Rodriguez', address: '2345 Pine St, Irving, TX 75039',
+                    geoAIScore: 86, stormScore: 78, painPoints: 'Insurance consultation needed',
+                    source: 'Multi-Source AI', twilioContact: false
+                },
+                {
+                    name: 'Emily Johnson', address: '3789 Cedar Rd, McKinney, TX 75070',
+                    geoAIScore: 83, stormScore: 85, painPoints: 'Visible damage, wants assessment',
+                    source: 'StormAI Response', twilioContact: true
+                }
+            ];
+
+            for (let i = 0; i < Math.min(count, aiLeads.length); i++) {
+                setTimeout(() => {
+                    const lead = aiLeads[Math.floor(Math.random() * aiLeads.length)];
+                    addAILeadToPipeline(lead);
+                }, i * 800);
+            }
+        }
+
+        function addAILeadToPipeline(lead) {
+            // Calculate composite AI score
+            const compositeScore = Math.floor((lead.geoAIScore + lead.stormScore) / 2);
+            
+            // Determine pipeline stage based on score and AI qualification
+            let stage, color;
+            if (compositeScore >= 90) {
+                stage = 'Prospect Score High';
+                color = 'blue';
+            } else if (compositeScore >= 80) {
+                stage = 'AI Qualified';
+                color = 'yellow';
+            } else if (compositeScore >= 70) {
+                stage = 'Appointment Booked';
+                color = 'green';
+            } else {
+                stage = 'Instant Proposal Generated';
+                color = 'purple';
+            }
+
+            // Add to appropriate pipeline stage (simplified display)
+            const pipelineDiv = document.createElement('div');
+            pipelineDiv.className = `bg-${color}-50 border-l-4 border-${color}-500 p-3 rounded-lg mb-2 hover:shadow-md transition-all`;
+            pipelineDiv.innerHTML = `
+                <div class="flex justify-between items-start">
+                    <div>
+                        <div class="font-semibold flex items-center">
+                            <i data-lucide="bot" class="w-4 h-4 mr-2 text-${color}-500"></i>
+                            ${lead.name}
+                            <span class="ml-2 bg-${color}-100 text-${color}-800 text-xs px-2 py-1 rounded font-bold">${stage}</span>
+                        </div>
+                        <div class="text-sm text-gray-600 mt-1">${lead.address}</div>
+                        <div class="text-sm text-gray-600">
+                            GeoAI: ${lead.geoAIScore} • StormAI: ${lead.stormScore} • ${lead.source}
+                        </div>
+                        <div class="text-sm text-gray-500">${lead.painPoints}</div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-${color}-600 font-bold text-lg">${compositeScore}</div>
+                        <div class="text-xs text-gray-500">AI SCORE</div>
+                    </div>
+                </div>
+            `;
+
+            // Add to activity feed
+            addActivity(`🎯 AI Lead: ${lead.name} - ${stage} (Score: ${compositeScore})`);
+            addActivity(`📊 Source: ${lead.source} - Pain Points: ${lead.painPoints}`);
+            
+            if (lead.twilioContact) {
+                addActivity(`📱 Twilio SMS sent - Response pending`);
+            }
+
+            // Update active leads counter
+            document.getElementById('activeLeads').textContent = parseInt(document.getElementById('activeLeads').textContent) + 1;
+
+            // Animate the addition
+            pipelineDiv.style.opacity = '0';
+            pipelineDiv.style.transform = 'translateX(-20px)';
+            
+            const activityFeed = document.getElementById('activityFeed');
+            activityFeed.insertBefore(pipelineDiv, activityFeed.firstChild);
+            
+            setTimeout(() => {
+                pipelineDiv.style.transition = 'all 0.5s ease';
+                pipelineDiv.style.opacity = '1';
+                pipelineDiv.style.transform = 'translateX(0)';
+            }, 100);
+
+            lucide.createIcons();
+        }
+
+        // Visual AI Proposal Functions
+        function generateAIProposal() {
+            showToast('AI Proposal Generated', 'OpenAI-powered proposal sent via SendGrid', 'success');
+            
+            setTimeout(() => {
+                addActivity('📄 Professional PDF proposal generated');
+                addActivity('🤖 OpenAI content optimization applied');
+                addActivity('📧 Email sent via SendGrid API');
+                addActivity('📱 SMS sent via Twilio Messaging');
+                
+                // Update proposals today
+                document.getElementById('proposalsToday').textContent = parseInt(document.getElementById('proposalsToday').textContent) + 1;
+                
+                // Update conversion rate simulation
+                document.getElementById('conversionRate').textContent = (Math.floor(Math.random() * 5) + 32) + '%';
+                
+            }, 1500);
+        }
+
+        function sendProposal() {
+            showToast('Proposal Dispatched', 'Multi-channel delivery via Twilio + SendGrid', 'success');
+            
+            addActivity('📱 SMS delivery: Successful');
+            addActivity('📧 Email delivery: Successful');
+            addActivity('📞 Retell AI follow-up: Scheduled');
+            addActivity('📊 CRM update: Complete');
+        }
+
+        // Real-time Updates
+        function startRealTimeUpdates() {
+            // Update KPIs every 6 seconds
+            setInterval(() => {
+                const cpl = (Math.random() * 4 + 6).toFixed(2);
+                const speed = Math.floor(Math.random() * 15) + 28;
+                const conversion = Math.floor(Math.random() * 8) + 30;
+                const closing = (Math.random() * 2 + 6.5).toFixed(1);
+                const leads = Math.floor(Math.random() * 10) + 120;
+                const proposals = Math.floor(Math.random() * 6) + 15;
+                
+                document.getElementById('cpl').textContent = '$' + cpl;
+                document.getElementById('speedToLead').textContent = speed;
+                document.getElementById('conversionRate').textContent = conversion + '%';
+                document.getElementById('closingTime').textContent = closing;
+                document.getElementById('activeLeads').textContent = leads;
+                document.getElementById('proposalsToday').textContent = proposals;
+                
+            }, 6000);
+
+            // Update chart data
+            setInterval(() => {
+                if (performanceChart) {
+                    const leadData = performanceChart.data.datasets[0].data;
+                    const proposalData = performanceChart.data.datasets[1].data;
+                    
+                    leadData.push(Math.floor(Math.random() * 8) + 10);
+                    proposalData.push(Math.floor(Math.random() * 5) + 4);
+                    
+                    if (leadData.length > 8) {
+                        leadData.shift();
+                        proposalData.shift();
+                    }
+                    
+                    performanceChart.update('none');
+                }
+            }, 10000);
+        }
+
+        function simulateEnterpriseData() {
+            setTimeout(() => {
+                addActivity('🏢 Elite Roofing CRM initialized');
+                addActivity('🔗 All API integrations: Connected');
+                addActivity('📊 DFW market data: Loaded');
+                addActivity('🤖 AI systems: Standby mode');
+                addActivity('⚡ Ready for StormAI activation');
+            }, 3000);
+        }
+
+        // Activity Feed Management
+        function addActivity(message) {
+            activityCount++;
+            const feedDiv = document.getElementById('activityFeed');
+            const activityDiv = document.createElement('div');
+            activityDiv.className = 'text-sm p-3 border-l-2 border-blue-500 bg-blue-50 mb-2 slide-in-right';
+            activityDiv.innerHTML = `
+                <div class="text-gray-600 text-xs">${new Date().toLocaleTimeString()}</div>
+                <div class="font-medium">${message}</div>
+            `;
+            feedDiv.insertBefore(activityDiv, feedDiv.firstChild);
+            
+            // Keep only last 12 activities
+            while (feedDiv.children.length > 12) {
+                feedDiv.removeChild(feedDiv.lastChild);
+            }
+        }
+
+        // Enhanced Toast System
+        function showToast(title, message, type = 'info') {
+            const colors = {
+                success: 'bg-green-500',
+                error: 'bg-red-500',
+                info: 'bg-blue-500',
+                warning: 'bg-yellow-500'
+            };
+            
+            const icons = {
+                success: 'check-circle',
+                error: 'alert-circle',
+                info: 'info',
+                warning: 'alert-triangle'
+            };
+
+            const toastDiv = document.createElement('div');
+            toastDiv.className = `${colors[type]} text-white p-4 rounded-lg shadow-lg max-w-sm bounce-in`;
+            toastDiv.innerHTML = `
+                <div class="flex items-start">
+                    <i data-lucide="${icons[type]}" class="w-5 h-5 mr-3 mt-0.5"></i>
+                    <div>
+                        <div class="font-semibold">${title}</div>
+                        <div class="text-sm opacity-90">${message}</div>
+                    </div>
+                    <button onclick="this.parentElement.parentElement.remove()" class="ml-4 text-white hover:text-gray-200">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            `;
+            
+            document.getElementById('toastContainer').appendChild(toastDiv);
+            lucide.createIcons();
+            
+            // Auto remove after 7 seconds
+            setTimeout(() => {
+                if (toastDiv.parentNode) {
+                    toastDiv.style.opacity = '0';
+                    toastDiv.style.transform = 'translateX(100%)';
+                    setTimeout(() => toastDiv.remove(), 300);
+                }
+            }, 7000);
+        }
+
+        // Auto-start enterprise demo
+        setTimeout(() => {
+            showToast('Enterprise Dashboard Ready', 'Click AI Integration buttons to see proprietary system in action', 'info');
+        }, 4000);
+    </script>
+</body>
+</html>
